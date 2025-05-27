@@ -1,0 +1,24 @@
+[project]
+name = "ml-pipelines"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "kglogowski", email = "k1glogowski@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "kedro>=0.19.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.kedro]
+project_name = "ml-pipelines"
+package_name = "ml_pipelines"
+kedro_init_version = "0.19.12"
+
+[tool.kedro_telemetry]
+project_id = "a040aac7df32425fae9e47828ca5fdf1"
