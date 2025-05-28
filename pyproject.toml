@@ -14,11 +14,6 @@ dev = [
 lint = [
     "ruff>=0.11.11",
 ]
-
-[tool.uv.workspace]
-members = [
-    "projects/web_app",
-    "projects/notebooks",
-    "projects/ml_pipelines",
-    "projects/models",
+notebooks = [
+    "jupyterlab>=4.4.3",
 ]
