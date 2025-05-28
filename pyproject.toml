@@ -55,6 +55,6 @@ lint = [
 ]
 research = [
     "jupyterlab~=4.4.3",
+    "kedro~=0.19.13",
+    "kedro-viz~=11.0.2",
 ]
-
-
