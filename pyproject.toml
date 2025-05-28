@@ -58,3 +58,18 @@ research = [
     "kedro~=0.19.13",
     "kedro-viz~=11.0.2",
 ]
+
+
+[tool.kedro]
+package_name = "ml_pipelines"
+project_name = "ml_pipelines"
+kedro_init_version = "0.19.13"
+tools = "['Custom Logging', 'Data Structure']"
+example_pipeline = "False"
+source_dir = "projects/ml_pipelines/src"
+
+[tool.kedro_telemetry]
+project_id = "9856b813ae1b497c97a2f2511df97b4e"
+
+[tool.setuptools]
+packages = ["ml_pipelines", "web_app"]

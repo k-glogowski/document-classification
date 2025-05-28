@@ -1,7 +1,8 @@
 """Project pipelines."""
 
-from kedro.framework.project import find_pipelines
-from kedro.pipeline import Pipeline
+from kedro.pipeline import Pipeline, node
+
+from ml_pipelines.pipelines.classification import create_pipeline
 
 
 def register_pipelines() -> dict[str, Pipeline]:
@@ -10,7 +11,7 @@ def register_pipelines() -> dict[str, Pipeline]:
     Returns:
         A mapping from pipeline names to ``Pipeline`` objects.
     """
-    pipelines = find_pipelines()
+    pipelines: dict[str, Pipeline] = {}
     # https://github.com/kedro-org/kedro/issues/2526
-    pipelines["__default__"] = sum(pipelines.values(), start=Pipeline([]))
+    pipelines["__default__"] = create_pipeline()
     return pipelines

@@ -7,7 +7,7 @@ https://docs.kedro.org/en/stable/kedro_project_setup/settings.html.
 """
 
 from kedro.config import OmegaConfigLoader
-
+CONF_SOURCE ="projects/ml_pipelines/conf"
 CONFIG_LOADER_CLASS = OmegaConfigLoader
 CONFIG_LOADER_ARGS = {
     "base_env": "base",
