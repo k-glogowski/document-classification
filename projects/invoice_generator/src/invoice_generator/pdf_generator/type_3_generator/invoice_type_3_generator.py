@@ -20,7 +20,7 @@ HEIGHT = A4[1] - 2 * MARGIN
 GAP_HEIGHT = 5
 
 
-def generate_invoice_type_d(filename: str) -> None:
+def generate_invoice_type_3(filename: str) -> None:
     onepager = bool(random.randint(0, 1))
 
     invoice = Canvas(filename, FORMAT)

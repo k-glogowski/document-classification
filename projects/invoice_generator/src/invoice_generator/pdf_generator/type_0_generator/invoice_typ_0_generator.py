@@ -20,7 +20,7 @@ WIDTH = A4[0] - 2 * MARGIN
 HEIGHT = A4[1] - 2 * MARGIN
 
 
-def generate_invoice_type_a(filename: str) -> None:
+def generate_invoice_type_0(filename: str) -> None:
     onepager = bool(random.randint(0, 1))
 
     invoice = Canvas(filename, FORMAT)

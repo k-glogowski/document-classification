@@ -1,3 +1,4 @@
+import os
 import random
 import re
 from datetime import date, timedelta
@@ -45,7 +46,7 @@ def generate_company_data(locale: str) -> Company:
         email=f"contact@{name_without_whitespaces}.{locale.lower()}",
         motto=fake.catch_phrase(),
         contact_person=f"{fake.name()} {fake.last_name()}",
-        logo_path=f"invoice_generator/resources/logo/logo_{random.randint(1, 12)}.png",
+        logo_path=os.path.abspath(f"invoice_generator/resources/logo/logo_{random.randint(1, 12)}.png"),
         bank_account=generate_bank_account(),
         gln=f"GLN {generate_alphanumeric(13)}",
     )
