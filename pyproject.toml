@@ -30,6 +30,7 @@ research = [
     "kedro~=0.19.13",
     "kedro-viz~=11.0.2",
     "reportlab~=4.4.1",
+    "torchmetrics>=1.7.2",
     "tqdm~=4.67.1",
     "typer~=0.16.0",
 ]
