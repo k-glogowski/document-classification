@@ -1,0 +1,117 @@
+import torch
+from torch import nn
+from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence
+
+
+class AvgImageEncoder(nn.Module):
+    def __init__(self, backbone: nn.Module):
+        super().__init__()
+        self.backbone = backbone
+
+    def forward(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+        output = self.backbone(x)
+        sequences = torch.split(output, lengths.tolist(), dim=0)
+        batch_output = torch.stack([torch.mean(sec, dim=0) for sec in sequences])
+
+        return batch_output
+
+    def get_device(self) -> torch.device:
+        return next(self.parameters()).device
+
+    def flatten_parameters(self):
+        pass
+
+
+class RecursiveImageEncoder(nn.Module):
+    def __init__(
+            self,
+            backbone: nn.Module,
+            hidden_size: int = 512,
+            rnn_layers_num: int = 1,
+            dropout: float = 0,
+    ):
+        super().__init__()
+        self.backbone = backbone
+        self.embedding_dim = backbone.num_features
+        self.rnn = nn.RNN(
+            input_size=self.embedding_dim,
+            hidden_size=hidden_size,
+            batch_first=True,
+            num_layers=rnn_layers_num,
+            dropout=dropout,
+        )
+
+    def forward(self, x: torch.Tensor, lengths: torch.Tensor):
+        positional_embeddings = self._get_positional_embeddings(
+            max(lengths), self.embedding_dim
+        )
+        output = self.backbone(x)
+        sequences = torch.split(output, lengths.tolist(), dim=0)
+        padded_sequences = pad_sequence(list(sequences), batch_first=True)
+        padded_sequences += positional_embeddings
+        packed_seqs = pack_padded_sequence(
+            padded_sequences, lengths.cpu(), batch_first=True, enforce_sorted=True
+        )
+        _, last_hidden_state = self.rnn(packed_seqs)
+
+        return last_hidden_state.squeeze(dim=0)
+
+    def get_device(self) -> torch.device:
+        return next(self.parameters()).device
+
+    def flatten_parameters(self):
+        self.rnn.flatten_parameters()
+
+    def _get_positional_embeddings(self, seq_len, embedding_dim):
+        position = torch.arange(seq_len).unsqueeze(1)
+        div_term = torch.exp(
+            torch.arange(0, embedding_dim, 2)
+            * (-torch.log(torch.tensor(10000.0)) / embedding_dim)
+        )
+        pe = torch.zeros(seq_len, embedding_dim)
+        pe[:, 0::2] = torch.sin(position * div_term)
+        pe[:, 1::2] = torch.cos(position * div_term)
+        return pe.to(self.get_device())
+
+
+class MLP(nn.Module):
+    def __init__(self, input_size, hidden_shape, output_size, activation=nn.ReLU(), dropout=0.0):
+        super().__init__()
+        self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+        self.hidden = nn.Sequential(
+            *self.__build_hidden_layers(input_size, hidden_shape, activation)
+        )
+        self.out = nn.Linear(hidden_shape[-1], output_size)
+
+    def __build_hidden_layers(self, input_size, hidden_shape, activation):
+        hidden_layers = [nn.Linear(input_size, hidden_shape[0]), activation, self.dropout]
+        for i in range(0, len(hidden_shape) - 1):
+            hidden_layers.extend([
+                nn.Linear(hidden_shape[i], hidden_shape[i + 1]),
+                activation,
+                self.dropout
+            ])
+        return hidden_layers
+
+    def forward(self, x):
+        x = self.hidden(x)
+        x = self.out(x)
+        return x
+
+
+class DocumentClassifier(nn.Module):
+    def __init__(self, encoder: AvgImageEncoder | RecursiveImageEncoder, classifier: MLP):
+        super().__init__()
+        self.encoder = encoder
+        self.classifier = classifier
+
+    def forward(self, x):
+        output = self.encoder(*x)
+        output = self.classifier(output)
+        return output
+
+    def get_device(self) -> torch.device:
+        return next(self.parameters()).device
+
+    def flatten_parameters(self):
+        self.encoder.flatten_parameters()
