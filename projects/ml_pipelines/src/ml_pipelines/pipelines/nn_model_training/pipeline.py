@@ -7,4 +7,11 @@ from kedro.pipeline import node, Pipeline, pipeline  # noqa
 
 
 def create_nn_model_training_pipeline(**kwargs) -> Pipeline:
-    return pipeline([])
+    return pipeline([
+        node(
+            name="test",
+            func=lambda: "This is a placeholder for the neural network model training pipeline.",
+            inputs=None,
+            outputs="out"
+        )
+    ])
