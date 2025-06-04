@@ -1,0 +1,12 @@
+# data preprocessing
+dpp_all_pdfs:
+  type: datasets.PyMuPdfDirDataset
+  filepath: projects/ml_pipelines/data/01_raw/pdf/metadata.csv
+
+dpp_all_jpgs:
+  type: pandas.CSVDataset
+  filepath: projects/ml_pipelines/data/05_model_input/jpg/metadata.csv
+
+"dpp_{split_type}":
+  type: pandas.CSVDataset
+  filepath: projects/ml_pipelines/data/05_model_input/jpg/{split_type}.csv
