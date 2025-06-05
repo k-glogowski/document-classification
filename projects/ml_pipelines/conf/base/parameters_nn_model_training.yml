@@ -3,3 +3,15 @@
 #
 # Documentation for this file format can be found in "Parameters"
 # Link: https://docs.kedro.org/en/0.19.13/configuration/parameters.html
+model:
+  encoder:
+    type: avg
+    backbone: timm/vit_base_patch16_clip_224.openai
+    rnn:
+      hidden_size: 512
+      num_layers: 2
+      dropout: 0.5
+  classification_head:
+    hidden_shape: [256, 64, 8]
+    output_size: 4
+    dropout: 0.5

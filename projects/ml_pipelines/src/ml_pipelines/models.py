@@ -7,6 +7,7 @@ class AvgImageEncoder(nn.Module):
     def __init__(self, backbone: nn.Module):
         super().__init__()
         self.backbone = backbone
+        self.output_size = backbone.num_features
 
     def forward(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
         output = self.backbone(x)
@@ -27,7 +28,7 @@ class RecursiveImageEncoder(nn.Module):
             self,
             backbone: nn.Module,
             hidden_size: int = 512,
-            rnn_layers_num: int = 1,
+            num_layers: int = 1,
             dropout: float = 0,
     ):
         super().__init__()
@@ -37,9 +38,10 @@ class RecursiveImageEncoder(nn.Module):
             input_size=self.embedding_dim,
             hidden_size=hidden_size,
             batch_first=True,
-            num_layers=rnn_layers_num,
+            num_layers=num_layers,
             dropout=dropout,
         )
+        self.output_size = hidden_size
 
     def forward(self, x: torch.Tensor, lengths: torch.Tensor):
         positional_embeddings = self._get_positional_embeddings(
@@ -100,14 +102,14 @@ class MLP(nn.Module):
 
 
 class DocumentClassifier(nn.Module):
-    def __init__(self, encoder: AvgImageEncoder | RecursiveImageEncoder, classifier: MLP):
+    def __init__(self, encoder: AvgImageEncoder | RecursiveImageEncoder, classification_head: MLP):
         super().__init__()
         self.encoder = encoder
-        self.classifier = classifier
+        self.classification_head = classification_head
 
     def forward(self, x):
         output = self.encoder(*x)
-        output = self.classifier(output)
+        output = self.classification_head(output)
         return output
 
     def get_device(self) -> torch.device:
