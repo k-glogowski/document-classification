@@ -56,7 +56,7 @@ class RecursiveImageEncoder(nn.Module):
         )
         _, last_hidden_state = self.rnn(packed_seqs)
 
-        return last_hidden_state.squeeze(dim=0)
+        return last_hidden_state[-1]
 
     def get_device(self) -> torch.device:
         return next(self.parameters()).device

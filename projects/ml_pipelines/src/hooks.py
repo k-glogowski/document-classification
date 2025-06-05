@@ -46,9 +46,9 @@ class PerformanceReportHook:
     def after_pipeline_run(self, run_params, run_result, pipeline, catalog):
         report = ["-" * 80, "Performance report:"]
         for node_name, time in self.node_times.items():
-            report.append(f"{node_name: >35}: {time:0.4f}s")
+            report.append(f"{node_name: >50}: {time:0.4f}s")
         report.append("")
-        report.append(f"{'Total time': >35}: {sum(self.node_times.values()):0.4f}s")
+        report.append(f"{'Total time': >50}: {sum(self.node_times.values()):0.4f}s")
         report.append("-" * 80)
         logger.info("\n".join(report))
 

@@ -8,7 +8,8 @@ from kedro.io.core import get_protocol_and_path
 
 logger = logging.getLogger("ml_pipelines")
 
-def get_device():
+
+def get_device() -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -18,7 +19,7 @@ def freez_model(model: torch.nn.Module) -> None:
 
 
 def get_filesystem(
-    path: str, fs_args: dict | None = None, credentials: dict | None = None
+        path: str, fs_args: dict | None = None, credentials: dict | None = None
 ) -> AbstractFileSystem:
     _fs_args = deepcopy(fs_args) or {}
     _credentials = deepcopy(credentials) or {}

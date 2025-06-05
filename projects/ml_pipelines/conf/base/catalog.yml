@@ -10,3 +10,10 @@ dpp_all_jpgs:
 "dpp_{split_type}":
   type: pandas.CSVDataset
   filepath: projects/ml_pipelines/data/05_model_input/jpg/{split_type}.csv
+
+
+# nn training
+"nn_data_{split_type}":
+  type: datasets.ImageSequencesDataset
+  filepath: projects/ml_pipelines/data/05_model_input/jpg/{split_type}.csv
+  label_column: label

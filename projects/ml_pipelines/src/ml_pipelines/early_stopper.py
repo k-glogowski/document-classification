@@ -1,10 +1,11 @@
 from copy import deepcopy
+from enum import Enum
 
 from torch import nn
 
 
 class EarlyStopper:
-    def __init__(self, patience: int = 1,  min_delta: float = 0):
+    def __init__(self, patience: int = 1, min_delta: float = 0):
         self.patience = patience
         self.min_delta = min_delta
         self.counter = 0
@@ -21,3 +22,11 @@ class EarlyStopper:
             if self.counter >= self.patience:
                 return True
         return False
+
+
+class StopMetric(Enum):
+    LOSS = 0
+    ACCURACY = 1
+    PRECISION = 2
+    RECALL = 3
+    F1 = 4
