@@ -22,10 +22,34 @@ from ml_pipelines.models import AvgImageEncoder, RecursiveImageEncoder, Document
 from ml_pipelines.utils import get_device, logger, freez_model
 
 
-def build_model(config: dict[str, Any]) -> DocumentClassifier:
+def build_model(config: dict[str, Any], init_model_state_dict: dict | None, ) -> DocumentClassifier:
     encoder = _build_encoder(config["encoder"])
     classification_head = MLP(input_size=encoder.output_size, **config["classification_head"])
-    return DocumentClassifier(encoder=encoder, classification_head=classification_head)
+    model = DocumentClassifier(encoder=encoder, classification_head=classification_head)
+    _load_init_model_state(model, init_model_state_dict, config)
+
+    return model
+
+
+def _load_init_model_state(model: DocumentClassifier, init_model_state_dict: dict | None, config: dict[str, Any]):
+    if init_model_state_dict is None:
+        logger.info("No init_model_state provided, skipping loading of initial model state.")
+        return
+
+    flat_config = flatdict.FlatDict(config, delimiter="_")
+    equal_configs = True
+    for key in flat_config.keys():
+        if key not in init_model_state_dict or init_model_state_dict[key] != flat_config[key]:
+            equal_configs = False
+            break
+
+    if equal_configs:
+        model.load_state_dict(init_model_state_dict["model_state_dict"])
+        logger.info("Model state loaded from init_model_state.")
+
+    else:
+        logger.warning("Model state not loaded from init_model_state, because configs are not equal. "
+                       "Please check the model configuration and init_model_state.")
 
 
 def _build_encoder(config: dict[str, Any]) -> AvgImageEncoder | RecursiveImageEncoder:
@@ -116,8 +140,8 @@ def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, op
 
 
 def evaluate_on_test(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module):
-   metrics = _evaluate(model, dataloader, criterion)
-   _log_metrics("test", *metrics)
+    metrics = _evaluate(model, dataloader, criterion)
+    _log_metrics("test", *metrics)
 
 
 def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module):

@@ -15,7 +15,7 @@ def create_nn_model_training_pipeline(**kwargs) -> Pipeline:
     return pipeline([
         node(
             name="build_model_node",
-            inputs=["params:model"],
+            inputs=["params:model", "init_model_state"],
             outputs="model",
             func=build_model,
         ),
