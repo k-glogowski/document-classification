@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 import torch
 from torch import nn
 from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence
@@ -117,3 +119,16 @@ class DocumentClassifier(nn.Module):
 
     def flatten_parameters(self):
         self.encoder.flatten_parameters()
+
+
+@dataclass
+class ModelState:
+    model_state_dict: dict[str, torch.Tensor]
+    encoder_type: str
+    encoder_backbone: str
+    classification_head_hidden_shape: list[int]
+    classification_head_output_size: int
+    classification_head_dropout: float
+    encoder_rnn_hidden_size: int | None = None
+    encoder_rnn_num_layers: int | None = None
+    encoder_rnn_dropout: float | None = None

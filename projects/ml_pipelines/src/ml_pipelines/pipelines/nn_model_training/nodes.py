@@ -2,8 +2,10 @@
 This is a boilerplate pipeline 'nn_model_training'
 generated using Kedro 0.19.13
 """
+from dataclasses import asdict
 from typing import Any, Callable, Literal
 
+import flatdict
 import mlflow
 import timm
 import torch
@@ -16,7 +18,7 @@ from datasets import ImageSequencesDataset
 from ml_pipelines.classification_report import ClassificationReport
 from ml_pipelines.early_stopper import EarlyStopper, StopMetric
 from ml_pipelines.image_transformers import transform
-from ml_pipelines.models import AvgImageEncoder, RecursiveImageEncoder, DocumentClassifier, MLP
+from ml_pipelines.models import AvgImageEncoder, RecursiveImageEncoder, DocumentClassifier, MLP, ModelState
 from ml_pipelines.utils import get_device, logger, freez_model
 
 
@@ -152,3 +154,15 @@ def _log_metrics(stage: Literal["train", "val", "test"], loss: float, accuracy: 
     mlflow.log_metric(f"{stage}_precision", precision, step=epoch)
     mlflow.log_metric(f"{stage}_recall", recall, step=epoch)
     mlflow.log_metric(f"{stage}_f1", f1, step=epoch)
+
+
+def save_model_state(model: DocumentClassifier, config: dict[str, Any]):
+    model.cpu()
+    model_state = ModelState(
+        model_state_dict=model.state_dict(),
+        **flatdict.FlatDict(config, delimiter="_")
+    )
+    model_state_dict = asdict(model_state)
+    mlflow.log_dict(model_state_dict, "model_state.json")
+
+    return model_state_dict

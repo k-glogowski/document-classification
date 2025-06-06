@@ -17,3 +17,11 @@ dpp_all_jpgs:
   type: datasets.ImageSequencesDataset
   filepath: projects/ml_pipelines/data/05_model_input/jpg/{split_type}.csv
   label_column: label
+
+init_model_state:
+  type: datasets.OptionalPickleDataset
+  filepath: projects/ml_pipelines/data/06_models/model_state.pkl
+
+trained_model_state:
+  type: pickle.PickleDataset
+  filepath: projects/ml_pipelines/data/06_models/model_state.pkl
