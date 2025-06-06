@@ -119,6 +119,7 @@ def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, op
     epoch_loss = 0
     y_true = torch.empty(0).to(model.get_device())
     y_pred = torch.empty(0).to(model.get_device())
+    optimizer.zero_grad()
 
     for items, lengths, labels in tqdm(train_dataloader):
         items, lengths, labels = items.to(model.get_device()), lengths.to(model.get_device()), labels.to(

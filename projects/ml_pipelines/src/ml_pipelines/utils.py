@@ -15,7 +15,7 @@ def get_device() -> torch.device:
 
 def freez_model(model: torch.nn.Module) -> None:
     for param in model.parameters():
-        param.requires_grad = True
+        param.requires_grad = False
 
 
 def get_filesystem(

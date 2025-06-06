@@ -10,11 +10,11 @@ model:
     rnn:
       hidden_size: 512
       num_layers: 1
-      dropout: 0.5
+      dropout: 0.1
   classification_head:
-    hidden_shape: [256, 64, 8]
+    hidden_shape: [16, 8]
     output_size: 4
-    dropout: 0.5
+    dropout: 0.1
 
 batch_size: 20
 
@@ -27,10 +27,10 @@ train:
       mean: [ 0.5, 0.5, 0.5 ]
       std: [ 0.5, 0.5, 0.5 ]
     gaussian_blur_proba: 0.5
-    random_brightness_contrast_proba: 0.5
-    to_gray_proba: 0.7
+    random_brightness_contrast_proba: 0.2
+    to_gray_proba: 0.3
   hyperparameters:
-    epochs: 100
+    epochs: 10
     stop_metric: LOSS
     early_stopper:
       patience: 100
