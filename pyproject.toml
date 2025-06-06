@@ -24,6 +24,7 @@ lint = [
 ]
 research = [
     "faker~=37.3.0",
+    "flatdict~=4.0.1",
     "ipython~=8.36.0",
     "ipywidgets~=8.1.7",
     "jupyterlab~=4.4.3",

@@ -591,6 +591,7 @@ lint = [
 ]
 research = [
     { name = "faker" },
+    { name = "flatdict" },
     { name = "ipython" },
     { name = "ipywidgets" },
     { name = "jupyterlab" },
@@ -629,6 +630,7 @@ dev = [
 lint = [{ name = "ruff", specifier = "~=0.11.11" }]
 research = [
     { name = "faker", specifier = "~=37.3.0" },
+    { name = "flatdict", specifier = "~=4.0.1" },
     { name = "ipython", specifier = "~=8.36.0" },
     { name = "ipywidgets", specifier = "~=8.1.7" },
     { name = "jupyterlab", specifier = "~=4.4.3" },
@@ -721,6 +723,12 @@ sdist = { url = "https://files.pythonhosted.org/packages/c0/de/e47735752347f4128
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3d/68/9d4508e893976286d2ead7f8f571314af6c2037af34853a30fd769c02e9d/flask-3.1.1-py3-none-any.whl", hash = "sha256:07aae2bb5eaf77993ef57e357491839f5fd9f4dc281593a81a9e4d79a24f295c", size = 103305, upload-time = "2025-05-13T15:01:15.591Z" },
 ]
+
+[[package]]
+name = "flatdict"
+version = "4.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3e/0d/424de6e5612f1399ff69bf86500d6a62ff0a4843979701ae97f120c7f1fe/flatdict-4.0.1.tar.gz", hash = "sha256:cd32f08fd31ed21eb09ebc76f06b6bd12046a24f77beb1fd0281917e47f26742", size = 8341, upload-time = "2020-02-13T19:16:14.3Z" }
 
 [[package]]
 name = "fonttools"

@@ -3,6 +3,7 @@ import os
 import random
 from time import monotonic
 
+import flatdict
 import mlflow
 import numpy as np
 import torch
@@ -77,7 +78,7 @@ class MlFlowHook:
         mlflow.start_run(
             run_name=run_name, tags=tags, description="Documents clustering by Kedro"
         )
-        mlflow.log_params(self.params)
+        mlflow.log_params(flatdict.FlatDict(self.params, delimiter="."))
 
     @hook_impl
     def after_pipeline_run(self, run_params, run_result, pipeline, catalog):

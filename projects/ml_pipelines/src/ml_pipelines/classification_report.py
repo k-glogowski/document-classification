@@ -14,10 +14,10 @@ class ClassificationReport:
         self.recall = MulticlassRecall(num_classes=num_classes, average=average).to(device)
         self.f1 = MulticlassF1Score(num_classes=num_classes, average=average).to(device)
 
-    def generate(self, y_pred, y_true):
+    def generate(self, y_pred, y_true) -> tuple[float, float, float, float]:
         accuracy_score = self.accuracy(y_pred, y_true)
         precision_score = self.precision(y_pred, y_true)
         recall_score = self.recall(y_pred, y_true)
         f1_score = self.f1(y_pred, y_true)
 
-        return accuracy_score, precision_score, recall_score, f1_score
+        return accuracy_score.item(), precision_score.item(), recall_score.item(), f1_score.item()

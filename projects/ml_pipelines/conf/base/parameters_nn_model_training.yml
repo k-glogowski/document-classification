@@ -30,10 +30,10 @@ train:
     random_brightness_contrast_proba: 0.2
     to_gray_proba: 0.3
   hyperparameters:
-    epochs: 10
+    epochs: 2
     stop_metric: LOSS
     early_stopper:
-      patience: 100
+      patience: 1
       min_delta: 0.01
     optimizer:
       lr: 0.0001
