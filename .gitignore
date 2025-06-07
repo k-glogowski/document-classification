@@ -172,3 +172,7 @@ mlartifacts/
 *.pdf
 *.csv
 *.jpg
+
+
+#models
+*.pkl
