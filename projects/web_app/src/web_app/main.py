@@ -8,6 +8,7 @@ from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse
+from starlette.templating import Jinja2Templates
 
 from web_app.antivirus.clamav.connector import ClamavConnector
 from web_app.antivirus.clamav.scanner import AntivirusScanner
@@ -49,6 +50,8 @@ app = FastAPI(lifespan=lifespan)
 app.add_middleware(CorrelationIdMiddleware)
 app.add_middleware(RequestProcessingTimeMiddleware)
 
+templates = Jinja2Templates(directory="resources/templates")
+
 
 @app.exception_handler(APIError)
 async def api_error_exception_handler(request: Request, exc: APIError):
@@ -74,16 +77,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 @app.get("/")
-async def main():
-    content = f"""
-<body>
-<form action="/predict" enctype="multipart/form-data" method="post">
-<input name="document" type="file">
-<input type="submit">
-</form>
-</body>
-    """
-    return HTMLResponse(content=content)
+async def main(request: Request):
+    return templates.TemplateResponse(request=request, name="upload_document.html")
 
 
 @app.post("/predict")

@@ -626,6 +626,7 @@ research = [
 web-app = [
     { name = "clamd" },
     { name = "fastapi", extra = ["standard"] },
+    { name = "jinja2" },
     { name = "valkey" },
 ]
 
@@ -670,6 +671,7 @@ research = [
 web-app = [
     { name = "clamd", specifier = "~=1.0.2" },
     { name = "fastapi", extras = ["standard"], specifier = "~=0.115.12" },
+    { name = "jinja2", specifier = "~=3.1.6" },
     { name = "valkey", specifier = "~=6.1.0" },
 ]
 

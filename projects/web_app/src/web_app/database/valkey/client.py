@@ -1,8 +1,6 @@
 import json
 import logging
 
-import torch
-
 from web_app.database.valkey.connector import ValkeyConnector
 
 
