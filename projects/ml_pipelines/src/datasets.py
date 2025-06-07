@@ -127,6 +127,7 @@ class PyTorchJitDataset(AbstractDataset[nn.Module, ScriptModule]):
         scripted_model = torch.jit.script(data)
         buffer = io.BytesIO()
         torch.jit.save(scripted_model, buffer)
+        buffer.seek(0)
         with self._fs.open(self.model_path, "wb") as f:
             f.write(buffer.read())
 
