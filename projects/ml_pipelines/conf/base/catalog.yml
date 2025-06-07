@@ -1,6 +1,6 @@
 # data preprocessing
 dpp_all_pdfs:
-  type: datasets.PyMuPdfDirDataset
+  type: pandas.CSVDataset
   filepath: projects/ml_pipelines/data/01_raw/pdf/metadata.csv
 
 dpp_all_jpgs:
