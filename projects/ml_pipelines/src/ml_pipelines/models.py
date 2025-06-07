@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Sequence
 
 import torch
 from torch import nn
@@ -79,8 +80,10 @@ class RecursiveImageEncoder(nn.Module):
 
 
 class MLP(nn.Module):
-    def __init__(self, input_size, hidden_shape, output_size, activation=nn.ReLU(), dropout=0.0):
+    def __init__(self, input_size: int, hidden_shape: Sequence[int], output_size: int, activation: nn.Module = nn.ReLU(),
+                 dropout: float = 0.0):
         super().__init__()
+        self.input_size = input_size
         self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
         self.hidden = nn.Sequential(
             *self.__build_hidden_layers(input_size, hidden_shape, activation)
@@ -126,9 +129,14 @@ class ModelState:
     model_state_dict: dict[str, torch.Tensor]
     encoder_type: str
     encoder_backbone: str
+    classification_head_input_size: int
     classification_head_hidden_shape: list[int]
     classification_head_output_size: int
     classification_head_dropout: float
     encoder_rnn_hidden_size: int | None = None
     encoder_rnn_num_layers: int | None = None
     encoder_rnn_dropout: float | None = None
+
+    @classmethod
+    def from_dict(cls, input_dict: dict) -> "ModelState":
+        return cls(**input_dict)

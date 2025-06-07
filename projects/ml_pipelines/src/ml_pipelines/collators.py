@@ -21,3 +21,18 @@ def collate_fn(
         torch.LongTensor(items_lengths[sorted_indices]),
         torch.LongTensor(items_label_batch),
     )
+
+
+def predict_collate_fn(
+    batch: list[list[torch.Tensor]],
+) -> tuple[torch.Tensor, torch.Tensor]:
+    items_lengths = np.array([len(items) for items in batch])
+    sorted_indices = np.argsort(-items_lengths)  # sort in descending order
+
+    items_batch = []
+
+    for idx in sorted_indices:
+        items = batch[idx]
+        items_batch += [*items]
+
+    return torch.stack(items_batch), torch.LongTensor(items_lengths[sorted_indices])

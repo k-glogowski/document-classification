@@ -91,11 +91,11 @@ def train(model: DocumentClassifier,
           valid_dataloader: DataLoader,
           criterion: nn.Module,
           config: dict[str, Any]) -> DocumentClassifier:
+    model.to(get_device())
+    freez_model(model.encoder.backbone)
     classification_report = ClassificationReport(model.get_device())
     early_stopper = EarlyStopper(**config["early_stopper"])
     stop_metric = StopMetric[config["stop_metric"]]
-    freez_model(model.encoder.backbone)
-    model.to(get_device())
     optimizer = optim.Adam(model.parameters(), **config["optimizer"])
     for epoch in tqdm(range(config["epochs"])):
         metrics_train = _train_one_epoch(model, train_dataloader, optimizer, criterion, classification_report)
@@ -184,7 +184,8 @@ def save_model_state(model: DocumentClassifier, config: dict[str, Any]):
     model.cpu()
     model_state = ModelState(
         model_state_dict=model.state_dict(),
-        **flatdict.FlatDict(config, delimiter="_")
+        classification_head_input_size=model.classification_head.input_size,
+        **flatdict.FlatDict(config, delimiter="_"),
     )
     model_state_dict = asdict(model_state)
     mlflow.log_dict(model_state_dict, "model_state.json")
