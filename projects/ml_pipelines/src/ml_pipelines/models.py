@@ -14,7 +14,8 @@ class AvgImageEncoder(nn.Module):
 
     def forward(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
         output = self.backbone(x)
-        sequences = torch.split(output, lengths.tolist(), dim=0)
+        lengths: list[int] = lengths.tolist()
+        sequences = torch.split(output, lengths, dim=0)
         batch_output = torch.stack([torch.mean(sec, dim=0) for sec in sequences])
 
         return batch_output
@@ -48,10 +49,11 @@ class RecursiveImageEncoder(nn.Module):
 
     def forward(self, x: torch.Tensor, lengths: torch.Tensor):
         positional_embeddings = self._get_positional_embeddings(
-            max(lengths), self.embedding_dim
+            max(lengths), self.embedding_dim, x.device
         )
         output = self.backbone(x)
-        sequences = torch.split(output, lengths.tolist(), dim=0)
+        lengths_list: list[int] = lengths.tolist()
+        sequences = torch.split(output, lengths_list, dim=0)
         padded_sequences = pad_sequence(list(sequences), batch_first=True)
         padded_sequences += positional_embeddings
         packed_seqs = pack_padded_sequence(
@@ -61,13 +63,10 @@ class RecursiveImageEncoder(nn.Module):
 
         return last_hidden_state[-1]
 
-    def get_device(self) -> torch.device:
-        return next(self.parameters()).device
-
     def flatten_parameters(self):
         self.rnn.flatten_parameters()
 
-    def _get_positional_embeddings(self, seq_len, embedding_dim):
+    def _get_positional_embeddings(self, seq_len: int, embedding_dim: int, device: torch.device):
         position = torch.arange(seq_len).unsqueeze(1)
         div_term = torch.exp(
             torch.arange(0, embedding_dim, 2)
@@ -76,7 +75,8 @@ class RecursiveImageEncoder(nn.Module):
         pe = torch.zeros(seq_len, embedding_dim)
         pe[:, 0::2] = torch.sin(position * div_term)
         pe[:, 1::2] = torch.cos(position * div_term)
-        return pe.to(self.get_device())
+        return pe.to(device)
+
 
 
 class MLP(nn.Module):
@@ -112,13 +112,10 @@ class DocumentClassifier(nn.Module):
         self.encoder = encoder
         self.classification_head = classification_head
 
-    def forward(self, x):
-        output = self.encoder(*x)
+    def forward(self, x: torch.Tensor, lengths: torch.Tensor):
+        output = self.encoder(x, lengths)
         output = self.classification_head(output)
         return output
-
-    def get_device(self) -> torch.device:
-        return next(self.parameters()).device
 
     def flatten_parameters(self):
         self.encoder.flatten_parameters()

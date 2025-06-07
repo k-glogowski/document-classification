@@ -1,4 +1,5 @@
 import ast
+import io
 from typing import Any, Callable
 
 import albumentations as A
@@ -103,13 +104,35 @@ class OptionalPickleDataset(PickleDataset):
 
 
 class PyTorchJitDataset(AbstractDataset[nn.Module, ScriptModule]):
+    def __init__(
+        self,
+        filepath: str,
+        fs_args: dict | None = None,
+        credentials: dict | None = None,
+        transform: Callable[[Image.Image], torch.Tensor] | None = None,
+    ):
+        super().__init__()
+        self.model_path = filepath
+        self.transform_fn = transform
+        self._fs: AbstractFileSystem = get_filesystem(
+            self.model_path, fs_args, credentials
+        )
+
     def load(self) -> ScriptModule:
-        return torch.jit.load("model_scripted.pt")
+        with self._fs.open(self.model_path, "rb") as f:
+            buffer = io.BytesIO(f.read())
+        return torch.jit.load(buffer)
 
     def save(self, data: nn.Module) -> None:
         scripted_model = torch.jit.script(data)
-        scripted_model.save("model_scripted.pt")
+        buffer = io.BytesIO()
+        torch.jit.save(scripted_model, buffer)
+        with self._fs.open(self.model_path, "wb") as f:
+            f.write(buffer.read())
 
     def _describe(self) -> dict[str, Any]:
-        pass
+        return {
+            "type": "PyTorchJitDataset",
+            "model_path": str(self.model_path)
+        }
 

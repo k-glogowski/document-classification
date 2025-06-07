@@ -8,7 +8,7 @@ from kedro.pipeline import node, Pipeline, pipeline  # noqa
 
 from ml_pipelines.collators import collate_fn
 from ml_pipelines.pipelines.nn_model_training.nodes import build_model, build_image_transformer, build_dataloader, \
-    train, build_criterion, evaluate_on_test, save_model_state
+    train, build_criterion, evaluate_on_test, save_model
 
 
 def create_nn_model_training_pipeline(**kwargs) -> Pipeline:
@@ -67,19 +67,19 @@ def create_nn_model_training_pipeline(**kwargs) -> Pipeline:
         node(
             name="train_model_node",
             inputs=["model", "train_data_loader", "val_data_loader", "criterion", "params:train.hyperparameters"],
-            outputs="trained_model",
+            outputs="best_model",
             func=train
         ),
         node(
             name="evaluate_model_node",
-            inputs=["trained_model", "test_data_loader", "criterion"],
+            inputs=["best_model", "test_data_loader", "criterion"],
             outputs=None,
             func=evaluate_on_test
         ),
         node(
-            name="save_trained_model_state_node",
-            inputs=["trained_model", "params:model"],
-            outputs="trained_model_state",
-            func=save_model_state
+            name="save_trained_model_node",
+            inputs=["best_model", "params:model"],
+            outputs=["trained_model_state", "trained_model"],
+            func=save_model
         )
     ])

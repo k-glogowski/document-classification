@@ -18,6 +18,10 @@ def freez_model(model: torch.nn.Module) -> None:
         param.requires_grad = False
 
 
+def get_model_device(model: torch.nn.Module) -> torch.device:
+    return next(model.parameters()).device
+
+
 def get_filesystem(
         path: str, fs_args: dict | None = None, credentials: dict | None = None
 ) -> AbstractFileSystem:

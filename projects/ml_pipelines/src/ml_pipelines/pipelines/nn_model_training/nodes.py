@@ -19,7 +19,7 @@ from ml_pipelines.classification_report import ClassificationReport
 from ml_pipelines.early_stopper import EarlyStopper, StopMetric
 from ml_pipelines.image_transformers import transform
 from ml_pipelines.models import AvgImageEncoder, RecursiveImageEncoder, DocumentClassifier, MLP, ModelState
-from ml_pipelines.utils import get_device, logger, freez_model
+from ml_pipelines.utils import get_device, logger, freez_model, get_model_device
 
 
 def build_model(config: dict[str, Any], init_model_state_dict: dict | None, ) -> DocumentClassifier:
@@ -93,7 +93,7 @@ def train(model: DocumentClassifier,
           config: dict[str, Any]) -> DocumentClassifier:
     model.to(get_device())
     freez_model(model.encoder.backbone)
-    classification_report = ClassificationReport(model.get_device())
+    classification_report = ClassificationReport(get_model_device(model))
     early_stopper = EarlyStopper(**config["early_stopper"])
     stop_metric = StopMetric[config["stop_metric"]]
     optimizer = optim.Adam(model.parameters(), **config["optimizer"])
@@ -116,15 +116,15 @@ def train(model: DocumentClassifier,
 def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, optimizer: optim.Optimizer,
                      criterion: nn.Module, classification_report: ClassificationReport):
     model.train()
+    model_device = get_model_device(model)
     epoch_loss = 0
-    y_true = torch.empty(0).to(model.get_device())
-    y_pred = torch.empty(0).to(model.get_device())
+    y_true = torch.empty(0).to(model_device)
+    y_pred = torch.empty(0).to(model_device)
     optimizer.zero_grad()
 
     for items, lengths, labels in tqdm(train_dataloader):
-        items, lengths, labels = items.to(model.get_device()), lengths.to(model.get_device()), labels.to(
-            model.get_device())
-        output = model((items, lengths))
+        items, lengths, labels = items.to(model_device), lengths.to(model_device), labels.to(model_device)
+        output = model(items, lengths)
         _, labels_pred = output.max(dim=1)
 
         y_true = torch.cat((y_true, labels), dim=0)
@@ -140,23 +140,24 @@ def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, op
 
 
 def evaluate_on_test(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module):
-    classification_report = ClassificationReport(model.get_device())
+    classification_report = ClassificationReport(get_model_device(model))
     metrics = _evaluate(model, dataloader, criterion, classification_report)
     _log_metrics("test", *metrics)
 
 
-def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module, classification_report: ClassificationReport):
+def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module,
+              classification_report: ClassificationReport):
     model.eval()
     freez_model(model.encoder.backbone)
+    model_device = get_model_device(model)
     with torch.no_grad():
         epoch_loss = 0
-        y_true = torch.empty(0).to(model.get_device())
-        y_pred = torch.empty(0).to(model.get_device())
+        y_true = torch.empty(0).to(model_device)
+        y_pred = torch.empty(0).to(model_device)
 
         for items, lengths, labels in tqdm(dataloader):
-            items, lengths, labels = items.to(model.get_device()), lengths.to(model.get_device()), labels.to(
-                model.get_device())
-            output = model((items, lengths))
+            items, lengths, labels = items.to(model_device), lengths.to(model_device), labels.to(model_device)
+            output = model(items, lengths)
             _, labels_pred = output.max(dim=1)
 
             y_true = torch.cat((y_true, labels), dim=0)
@@ -180,7 +181,7 @@ def _log_metrics(stage: Literal["train", "val", "test"], loss: float, accuracy: 
     mlflow.log_metric(f"{stage}_f1", f1, step=epoch)
 
 
-def save_model_state(model: DocumentClassifier, config: dict[str, Any]):
+def save_model(model: DocumentClassifier, config: dict[str, Any]):
     model.cpu()
     model_state = ModelState(
         model_state_dict=model.state_dict(),
@@ -190,4 +191,4 @@ def save_model_state(model: DocumentClassifier, config: dict[str, Any]):
     model_state_dict = asdict(model_state)
     mlflow.log_dict(model_state_dict, "model_state.json")
 
-    return model_state_dict
+    return model_state_dict, model

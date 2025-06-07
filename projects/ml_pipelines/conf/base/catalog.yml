@@ -25,3 +25,7 @@ init_model_state:
 trained_model_state:
   type: pickle.PickleDataset
   filepath: projects/ml_pipelines/data/06_models/model_state.pkl
+
+trained_model:
+    type: datasets.PyTorchJitDataset
+    filepath: projects/ml_pipelines/data/06_models/model.pt

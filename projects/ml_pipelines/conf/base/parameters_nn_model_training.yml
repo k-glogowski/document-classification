@@ -5,7 +5,7 @@
 # Link: https://docs.kedro.org/en/0.19.13/configuration/parameters.html
 model:
   encoder:
-    type: rnn
+    type: avg
     backbone: timm/vit_base_patch16_clip_224.openai
     rnn:
       hidden_size: 512
