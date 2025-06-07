@@ -91,14 +91,15 @@ def train(model: DocumentClassifier,
           valid_dataloader: DataLoader,
           criterion: nn.Module,
           config: dict[str, Any]) -> DocumentClassifier:
+    classification_report = ClassificationReport(model.get_device())
     early_stopper = EarlyStopper(**config["early_stopper"])
     stop_metric = StopMetric[config["stop_metric"]]
     freez_model(model.encoder.backbone)
     model.to(get_device())
     optimizer = optim.Adam(model.parameters(), **config["optimizer"])
     for epoch in tqdm(range(config["epochs"])):
-        metrics_train = _train_one_epoch(model, train_dataloader, optimizer, criterion)
-        metrics_valid = _evaluate(model, valid_dataloader, criterion)
+        metrics_train = _train_one_epoch(model, train_dataloader, optimizer, criterion, classification_report)
+        metrics_valid = _evaluate(model, valid_dataloader, criterion, classification_report)
         logger.info(f"Epoch {epoch + 1}:")
         _log_metrics("train", *metrics_train, epoch)
         _log_metrics("val", *metrics_valid, epoch)
@@ -113,8 +114,7 @@ def train(model: DocumentClassifier,
 
 
 def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, optimizer: optim.Optimizer,
-                     criterion: nn.Module):
-    classification_report = ClassificationReport(model.get_device())
+                     criterion: nn.Module, classification_report: ClassificationReport):
     model.train()
     epoch_loss = 0
     y_true = torch.empty(0).to(model.get_device())
@@ -140,14 +140,14 @@ def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, op
 
 
 def evaluate_on_test(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module):
-    metrics = _evaluate(model, dataloader, criterion)
+    classification_report = ClassificationReport(model.get_device())
+    metrics = _evaluate(model, dataloader, criterion, classification_report)
     _log_metrics("test", *metrics)
 
 
-def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module):
+def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module, classification_report: ClassificationReport):
     model.eval()
     freez_model(model.encoder.backbone)
-    classification_report = ClassificationReport(model.get_device())
     with torch.no_grad():
         epoch_loss = 0
         y_true = torch.empty(0).to(model.get_device())
