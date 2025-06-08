@@ -35,12 +35,25 @@ spec:
             command:
             - valkey-cli
             - ping
-          periodSeconds: 5
-          timeoutSeconds: 30
+          periodSeconds: 1
+          timeoutSeconds: 1
+          failureThreshold: 120
+          successThreshold: 1
+        livenessProbe:
+          exec:
+            command:
+            - valkey-cli
+            - ping
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+          successThreshold: 1
         readinessProbe:
           exec:
             command:
             - valkey-cli
             - ping
-          initialDelaySeconds: 5
           periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+          successThreshold: 1

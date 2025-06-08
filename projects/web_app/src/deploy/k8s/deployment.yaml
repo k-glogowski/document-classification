@@ -27,13 +27,21 @@ spec:
               value: clamav-service
             - name: DYNACONF_APP_HOST
               value: "document-classification"
+          startupProbe:
+            httpGet:
+              port: 8080
+              path: /health
+            periodSeconds: 1
+            timeoutSeconds: 1
+            failureThreshold: 120
+            successThreshold: 1
           livenessProbe:
             httpGet:
               port: 8080
               path: /health
             periodSeconds: 10
             timeoutSeconds: 5
-            failureThreshold: 3
+            failureThreshold: 6
             successThreshold: 1
           readinessProbe:
             httpGet:
@@ -42,12 +50,4 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
-            successThreshold: 1
-          startupProbe:
-            httpGet:
-              port: 8080
-              path: /health
-            periodSeconds: 5
-            timeoutSeconds: 30
-            failureThreshold: 60
             successThreshold: 1

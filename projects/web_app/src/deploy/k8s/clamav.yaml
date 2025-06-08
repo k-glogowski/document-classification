@@ -35,10 +35,21 @@ spec:
           startupProbe:
             tcpSocket:
               port: 3310
+            periodSeconds: 1
+            timeoutSeconds: 1
+            failureThreshold: 120
+            successThreshold: 1
+          livenessProbe:
+            tcpSocket:
+              port: 3310
             periodSeconds: 10
-            failureThreshold: 30
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
           readinessProbe:
             tcpSocket:
               port: 3310
             periodSeconds: 10
-            initialDelaySeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+            successThreshold: 1
