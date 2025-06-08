@@ -23,20 +23,22 @@ from web_app.utils.error import APIError
 from web_app.utils.hash import calculate_hash
 from web_app.utils.log import setup_logging_with_correlation_id
 from web_app.model.document_classifier import DocumentClassifier
+from web_app.config.config import settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("Starting up...")
-    valkey_connector = ValkeyConnector()
-    clamav_connector = ClamavConnector()
+    valkey_connector = ValkeyConnector(host=settings.VALKEY_HOST, port=settings.VALKEY_PORT)
+    clamav_connector = ClamavConnector(host=settings.CLAMAV_HOST, port=settings.CLAMAV_PORT)
+    app.state.settings = settings
     app.state.validator = UploadFileValidator()
     app.state.clamav_connector = clamav_connector
     app.state.antivirus = AntivirusScanner(clamav_connector)
     app.state.valkey_connector = valkey_connector
     app.state.valkey_client = ValkeyClient(valkey_connector)
     app.state.mapper = DocumentMapper()
-    app.state.model = DocumentClassifier.from_path("C:/Users/k1glo/Desktop/ai-ml/projekt_koncowy/document-classification/projects/web_app/src/web_app/resources/model.pt")
+    app.state.model = DocumentClassifier.from_path(settings.MODEL_PATH)
 
     yield
 
@@ -78,7 +80,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.get("/")
 async def main(request: Request):
-    return templates.TemplateResponse(request=request, name="upload_document.html")
+    return templates.TemplateResponse(request=request, name="upload_document.html", context={"APP_HOST": settings.APP_HOST})
 
 
 @app.post("/predict")

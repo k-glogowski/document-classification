@@ -177,3 +177,6 @@ mlartifacts/
 #models
 *.pkl
 *.pt
+
+# Ignore dynaconf secret files
+projects/web_app/src/web_app/config/.secrets.toml
