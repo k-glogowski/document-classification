@@ -26,9 +26,12 @@ services:
       - "3310:3310"
 
   valkey:
-    image: valkey/valkey:8.1.1
+    image: valkey-custom:v1
     ports:
       - "6379:6379"
     healthcheck:
       test: [ "CMD", "valkey-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 2
     command: [ "valkey-server", "--appendonly", "yes" ]

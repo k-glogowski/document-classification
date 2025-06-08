@@ -115,7 +115,7 @@ async def predict(
 
 @app.get("/readiness")
 def ready_check() -> JSONResponse:
-    app.state.redis_connector.is_alive()
+    app.state.valkey_connector.is_alive()
     app.state.clamav_connector.is_alive()
     return JSONResponse(content={"status": "ready"})
 
