@@ -6,7 +6,7 @@ import torch
 from torch.jit import ScriptModule
 from torch.nn.functional import softmax
 
-from ml_pipelines.utils import get_device
+from web_app.utils.device import get_device
 
 
 @dataclass

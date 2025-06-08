@@ -1,0 +1,34 @@
+services:
+  web_app:
+    build:
+      context: ../../../../..
+      dockerfile: projects/web_app/src/deploy/docker/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - DYNACONF_VALKEY_HOST=valkey
+      - DYNACONF_CLAMAV_HOST=clamav
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "localhost:8080/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      clamav:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  clamav:
+    image: clamav/clamav:1.4.2
+    ports:
+      - "3310:3310"
+
+  valkey:
+    image: valkey/valkey:8.1.1
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [ "CMD", "valkey-cli", "ping" ]
+    command: [ "valkey-server", "--appendonly", "yes" ]
