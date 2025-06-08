@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-classification-api
+  labels:
+    app: web_app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web_app
+  template:
+    metadata:
+      labels:
+        app: web_app
+    spec:
+      containers:
+        - name: document-classification-api
+          image: web_app:v2
+          ports:
+            - containerPort: 8080
+          imagePullPolicy: Never
+          env:
+            - name: DYNACONF_VALKEY_HOST
+              value: valkey-service
+            - name: DYNACONF_CLAMAV_HOST
+              value: clamav-service
+            - name: DYNACONF_APP_HOST
+              value: "document-classification"
+          livenessProbe:
+            httpGet:
+              port: 8080
+              path: /health
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+            successThreshold: 1
+          readinessProbe:
+            httpGet:
+              port: 8080
+              path: /readiness
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+            successThreshold: 1
+          startupProbe:
+            httpGet:
+              port: 8080
+              path: /health
+            periodSeconds: 5
+            timeoutSeconds: 30
+            failureThreshold: 60
+            successThreshold: 1
