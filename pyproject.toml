@@ -103,5 +103,5 @@ packages = ["ml_pipelines", "web_app"]
 line-length = 100
 exclude = ["*.ipynb"]
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint.per-file-ignores]
 "**/tests/*.py" = ["F401", "F811"]
