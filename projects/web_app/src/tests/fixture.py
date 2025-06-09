@@ -50,6 +50,14 @@ def fake_script_model():
     return script_module
 
 
+@pytest.fixture(scope="session")
+def model_prediction():
+    return [{'confidence': 0.385702520608902, 'label': 2},
+            {'confidence': 0.28573545813560486, 'label': 1},
+            {'confidence': 0.17330732941627502, 'label': 0},
+            {'confidence': 0.15525461733341217, 'label': 3}]
+
+
 @pytest.fixture(scope="function")
 def fake_antivirus_socket_for_non_malformed_files():
     return ClamdNetworkSocketStub()

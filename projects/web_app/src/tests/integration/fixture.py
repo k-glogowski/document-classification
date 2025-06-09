@@ -7,13 +7,14 @@ from web_app.main import app
 
 
 @pytest.fixture(scope="function")
-def initialized_app(mocker, fake_valkey, fake_antivirus_socket_for_non_malformed_files):
+def initialized_app(mocker, fake_valkey, fake_antivirus_socket_for_non_malformed_files, fake_script_model):
     mocker.patch.object(ValkeyConnector, "_create_connection", return_value=fake_valkey)
     mocker.patch.object(
         ClamavConnector,
         "_create_socket",
         return_value=fake_antivirus_socket_for_non_malformed_files,
     )
+    mocker.patch("web_app.model.document_classifier.torch.jit.load", return_value=fake_script_model)
     with TestClient(app=app, raise_server_exceptions=False) as client:
         yield client
 

@@ -1,14 +1,9 @@
 import pytest
 
-from web_app.antivirus.clamav.scanner import AntivirusScanner
-from web_app.database.valkey.client import ValkeyClient
-from web_app.model.document_classifier import DocumentClassifier
-from web_app.service.validator.upload_file_validator import UploadFileValidator
-from web_app.utils.error import APIError
 from tests.fixture import (
     fake_antivirus_socket_for_non_malformed_files,
     fake_valkey,
-    one_page_document_content,
+    one_page_document_content, fake_script_model, model_prediction,
 )
 from tests.integration.fixture import (
     document_hash,
@@ -18,21 +13,29 @@ from tests.integration.fixture import (
     request_headers,
 )
 from tests.utils_test import assert_positive_response
+from web_app.antivirus.clamav.scanner import AntivirusScanner
+from web_app.database.valkey.client import ValkeyClient
+from web_app.model.document_classifier import DocumentClassifier
+from web_app.service.validator.upload_file_validator import UploadFileValidator
+from web_app.utils.error import APIError
 
 # to prevent IDE from removing unused imports START
 one_page_document_content
 fake_valkey
 fake_antivirus_socket_for_non_malformed_files
+fake_script_model
+model_prediction
 # to prevent IDE from removing unused imports END
 
 
 def test_document_clusterized_correctly(
-    initialized_app,
-    request_body,
-    request_headers,
-    request_endpoint,
-    document_hash,
-    mocker,
+        initialized_app,
+        request_body,
+        request_headers,
+        request_endpoint,
+        document_hash,
+        model_prediction,
+        mocker,
 ):
     redis_read_spy = mocker.spy(ValkeyClient, "read")
     redis_write_spy = mocker.spy(ValkeyClient, "write")
@@ -44,7 +47,7 @@ def test_document_clusterized_correctly(
     first_response = initialized_app.post(
         url=request_endpoint, headers=request_headers, files=request_body
     )
-    assert_positive_response(first_response)
+    assert_positive_response(first_response, model_prediction)
 
     assert redis_read_spy.called is True
     assert redis_read_spy.call_count == 1
@@ -54,7 +57,7 @@ def test_document_clusterized_correctly(
     assert redis_write_spy.called is True
     assert redis_write_spy.call_count == 1
     assert redis_write_spy.call_args.args[1] == document_hash
-    assert type(redis_write_spy.call_args.args[2]) == int
+    assert redis_write_spy.call_args.args[2] == model_prediction
 
     assert validator_spy.called is True
     assert validator_spy.call_count == 1
@@ -69,7 +72,7 @@ def test_document_clusterized_correctly(
     second_response = initialized_app.post(
         url=request_endpoint, headers=request_headers, files=request_body
     )
-    assert_positive_response(second_response, from_cache=True)
+    assert_positive_response(second_response, model_prediction, from_cache=True)
 
     assert predict_spy.call_count == 1
     assert redis_write_spy.call_count == 1
@@ -80,7 +83,7 @@ def test_document_clusterized_correctly(
 
 @pytest.mark.parametrize("error", [Exception, APIError])
 def test_receive_500_when_error_raised_in_api(
-    initialized_app, request_body, request_headers, request_endpoint, error, mocker
+        initialized_app, request_body, request_headers, request_endpoint, error, mocker
 ):
     # given
     mocker.patch.object(DocumentClassifier, "classify", side_effect=error)
@@ -101,9 +104,9 @@ def test_receive_500_when_error_raised_in_api(
 
 
 def test_received_422_when_at_least_one_body_param_is_invalid(
-    initialized_app,
-    request_headers,
-    request_endpoint,
+        initialized_app,
+        request_headers,
+        request_endpoint,
 ):
     # given
     request_body = {"document": ("test.pdf", b"123", "application/json")}
