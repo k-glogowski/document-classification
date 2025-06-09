@@ -1,0 +1,12 @@
+name: Validate (test + static analysis)
+
+on:
+  workflow_dispatch:
+
+
+jobs:
+  static_analysis:
+    uses: ./.github/workflows/static_analysis_job.yaml
+
+  test:
+    uses: ./.github/workflows/unit_tests_job.yaml
