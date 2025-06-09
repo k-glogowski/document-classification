@@ -1,36 +1,38 @@
-import torch
+import json
 
+from tests.fixture import fake_valkey
 from web_app.database.valkey.client import ValkeyClient
 from web_app.database.valkey.connector import ValkeyConnector
-from tests.fixture import fake_valkey
 
-raise Exception("ValkeyClient expects different class")
 
 def test_read_when_key_exists(mocker, fake_valkey):
     # given
     mocker.patch.object(ValkeyConnector, "_create_connection", return_value=fake_valkey)
     connector = ValkeyConnector("0.0.0.0", 0)
-    redis_client = ValkeyClient(connector)
+    valkey_client = ValkeyClient(connector)
     key = "test_key"
-    value = 42
-    fake_valkey.set(key, value)
+    value = [{
+        "label": 0,
+        "confidence": 0.96
+    }]
+    fake_valkey.set(key, json.dumps(value))
 
     # when
-    result = redis_client.read(key)
+    result = valkey_client.read(key)
 
     # then
-    assert result == torch.tensor([value])
+    assert result == value
 
 
 def test_read_when_key_not_exists(mocker, fake_valkey):
     # given
     mocker.patch.object(ValkeyConnector, "_create_connection", return_value=fake_valkey)
     connector = ValkeyConnector("0.0.0.0", 0)
-    redis_client = ValkeyClient(connector)
+    valkey_client = ValkeyClient(connector)
     key = "non_existent_key"
 
     # when
-    result = redis_client.read(key)
+    result = valkey_client.read(key)
 
     # then
     assert result is None
@@ -40,15 +42,18 @@ def test_write(mocker, fake_valkey):
     # given
     mocker.patch.object(ValkeyConnector, "_create_connection", return_value=fake_valkey)
     connector = ValkeyConnector("0.0.0.0", 0)
-    redis_client = ValkeyClient(connector)
+    valkey_client = ValkeyClient(connector)
     key = "test_key"
-    value = 42
+    value = [{
+        "label": 0,
+        "confidence": 0.96
+    }]
 
     # when
-    before_write = redis_client.read(key)
-    redis_client.write(key, value)
-    after_write = redis_client.read(key)
+    before_write = valkey_client.read(key)
+    valkey_client.write(key, value)
+    after_write = valkey_client.read(key)
 
     # then
     assert before_write is None
-    assert after_write == torch.tensor([value])
+    assert after_write == value

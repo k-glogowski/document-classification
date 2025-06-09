@@ -1,5 +1,4 @@
 import logging
-from dataclasses import dataclass
 
 import numpy as np
 import torch
@@ -7,12 +6,6 @@ from torch.jit import ScriptModule
 from torch.nn.functional import softmax
 
 from web_app.utils.device import get_device
-
-
-@dataclass
-class ClassificationOutput:
-    label: int
-    confidence: float
 
 
 class DocumentClassifier:

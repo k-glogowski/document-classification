@@ -1,5 +1,7 @@
 import fakeredis
 import pytest
+import torch
+from torch import nn
 
 
 class ClamdNetworkSocketStub:
@@ -17,6 +19,14 @@ class ClamdNetworkSocketStub:
         )
 
 
+class ClassifierStub(nn.Module):
+    def __init__(self):
+        super().__init__()
+
+    def forward(self, x, l):
+        return torch.tensor([0.1, 0.6, 0.9, -0.01])
+
+
 @pytest.fixture(scope="session")
 def one_page_document_content():
     with open("../tests/resources/test.pdf", "rb") as file:
@@ -31,6 +41,13 @@ def two_pages_document_content():
         file_content = file.read()
 
     return file_content
+
+
+@pytest.fixture(scope="session")
+def fake_script_model():
+    model = ClassifierStub()
+    script_module = torch.jit.script(model)
+    return script_module
 
 
 @pytest.fixture(scope="function")
