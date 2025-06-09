@@ -32,16 +32,12 @@ class ImageSequencesDataset(Dataset, AbstractDataset[pd.DataFrame, "ImageSequenc
         self.label_column = label_column
         self.data: pd.DataFrame | None = None
         self.transform_fn = transform
-        self._fs: AbstractFileSystem = get_filesystem(
-            self.data_file_path, fs_args, credentials
-        )
+        self._fs: AbstractFileSystem = get_filesystem(self.data_file_path, fs_args, credentials)
 
     # Kedro Dataset methods
     def load(self) -> "ImageSequencesDataset":
         self.data = pd.read_csv(self.data_file_path)
-        self.data[self.paths_column] = self.data[self.paths_column].apply(
-            ast.literal_eval
-        )
+        self.data[self.paths_column] = self.data[self.paths_column].apply(ast.literal_eval)
         return self
 
     def save(self, data: pd.DataFrame) -> None:
@@ -61,15 +57,11 @@ class ImageSequencesDataset(Dataset, AbstractDataset[pd.DataFrame, "ImageSequenc
     def __len__(self) -> int:
         return 0 if self.data is None else len(self.data)
 
-    def __getitem__(
-        self, idx: int
-    ) -> tuple[list[torch.Tensor], int] | list[torch.Tensor]:
+    def __getitem__(self, idx: int) -> tuple[list[torch.Tensor], int] | list[torch.Tensor]:
         if self.data is None:
             raise DatasetError("Dataset is not loaded. Call load() first.")
         img_paths = self.data.loc[idx, self.paths_column]
-        label = (
-            None if self.label_column is None else self.data.loc[idx, self.label_column]
-        )
+        label = None if self.label_column is None else self.data.loc[idx, self.label_column]
         item_1 = []
 
         for img_path in img_paths:
@@ -114,9 +106,7 @@ class PyTorchJitDataset(AbstractDataset[nn.Module, ScriptModule]):
         super().__init__()
         self.model_path = filepath
         self.transform_fn = transform
-        self._fs: AbstractFileSystem = get_filesystem(
-            self.model_path, fs_args, credentials
-        )
+        self._fs: AbstractFileSystem = get_filesystem(self.model_path, fs_args, credentials)
 
     def load(self) -> ScriptModule:
         with self._fs.open(self.model_path, "rb") as f:
@@ -132,8 +122,4 @@ class PyTorchJitDataset(AbstractDataset[nn.Module, ScriptModule]):
             f.write(buffer.read())
 
     def _describe(self) -> dict[str, Any]:
-        return {
-            "type": "PyTorchJitDataset",
-            "model_path": str(self.model_path)
-        }
-
+        return {"type": "PyTorchJitDataset", "model_path": str(self.model_path)}

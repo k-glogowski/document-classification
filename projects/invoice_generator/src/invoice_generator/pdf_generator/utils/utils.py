@@ -21,7 +21,5 @@ class VerticalParagraph(Paragraph):
             self.getPlainText(), self.style.fontName, self.style.fontSize
         )
         self.horizontal_position = -(available_width + self.style.leading) / 2
-        height, _ = super().wrap(
-            availWidth=1 + string_width, availHeight=available_width
-        )
+        height, _ = super().wrap(availWidth=1 + string_width, availHeight=available_width)
         return self.style.leading, height

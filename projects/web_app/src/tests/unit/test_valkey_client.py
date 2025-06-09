@@ -11,10 +11,7 @@ def test_read_when_key_exists(mocker, fake_valkey):
     connector = ValkeyConnector("0.0.0.0", 0)
     valkey_client = ValkeyClient(connector)
     key = "test_key"
-    value = [{
-        "label": 0,
-        "confidence": 0.96
-    }]
+    value = [{"label": 0, "confidence": 0.96}]
     fake_valkey.set(key, json.dumps(value))
 
     # when
@@ -44,10 +41,7 @@ def test_write(mocker, fake_valkey):
     connector = ValkeyConnector("0.0.0.0", 0)
     valkey_client = ValkeyClient(connector)
     key = "test_key"
-    value = [{
-        "label": 0,
-        "confidence": 0.96
-    }]
+    value = [{"label": 0, "confidence": 0.96}]
 
     # when
     before_write = valkey_client.read(key)

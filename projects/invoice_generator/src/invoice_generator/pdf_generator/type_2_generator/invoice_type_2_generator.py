@@ -42,9 +42,7 @@ def generate_invoice_type_2(filename: str) -> None:
     invoice.save()
 
 
-def generate_first_page(
-    invoice: Canvas, invoice_data: dict, totals: dict, onepager: bool
-):
+def generate_first_page(invoice: Canvas, invoice_data: dict, totals: dict, onepager: bool):
     pages_nr = 1 if onepager else 2
     height_list = [
         HEIGHT * 0.1,
@@ -78,11 +76,7 @@ def generate_first_page(
                     totals,
                 )
             ],
-            [
-                generate_footer(
-                    height_list[5], invoice_data, 1, pages_nr, onepager, totals
-                )
-            ],
+            [generate_footer(height_list[5], invoice_data, 1, pages_nr, onepager, totals)],
         ],
         colWidths=WIDTH,
         rowHeights=height_list,
@@ -136,11 +130,7 @@ def generate_second_page(invoice: Canvas, invoice_data, totals) -> None:
                     totals,
                 )
             ],
-            [
-                generate_footer(
-                    height_list[3], invoice_data, pages_nr, pages_nr, True, totals
-                )
-            ],
+            [generate_footer(height_list[3], invoice_data, pages_nr, pages_nr, True, totals)],
         ],
         colWidths=WIDTH,
         rowHeights=height_list,
@@ -167,9 +157,7 @@ def generate_header(invoice_data: dict, height: float) -> Table:
 
     width_list = [WIDTH * 0.2, WIDTH * 0.4, WIDTH * 0.4]
 
-    logo = Image(
-        company.logo_path, width_list[0] * 0.9, height * 0.9, kind="proportional"
-    )
+    logo = Image(company.logo_path, width_list[0] * 0.9, height * 0.9, kind="proportional")
     name = Paragraph(
         f"<b>{company.name}</b>",
         style=ParagraphStyle(name="company_name", alignment=TA_LEFT, fontSize=22),
@@ -240,9 +228,7 @@ def generate_bill_to(invoice_data: dict, height: float) -> Table:
     return bill_to
 
 
-def generate_details(
-    invoice_details: InvoiceDetails, width: float, height: float
-) -> Table:
+def generate_details(invoice_details: InvoiceDetails, width: float, height: float) -> Table:
     width_list = [width * 0.25, width * 0.75]
     details = Table(
         [
@@ -406,9 +392,7 @@ def _generate_section_header(height: float, invoice_details: InvoiceDetails) -> 
     return section_header
 
 
-def _generate_line_items(
-    height: float, item_nr: int, start_idx: int, totals: dict
-) -> Table:
+def _generate_line_items(height: float, item_nr: int, start_idx: int, totals: dict) -> Table:
     items = [["NO.", "ITEM", "", "Shipped", "UOM", "UNIT PRICE", "EXT PRICE"]]
     for i in range(item_nr):
         line_item = generate_line_item()
@@ -527,7 +511,7 @@ def _generate_totals(
             ["", ""],
             ["", ""],
             ["Tax Total:", f"{total_tax: .2f}"],
-            ["Total (EUR):", f"{product_total + total_tax :.2f}"],
+            ["Total (EUR):", f"{product_total + total_tax:.2f}"],
         ],
         colWidths=width / 2,
         rowHeights=height / 5,

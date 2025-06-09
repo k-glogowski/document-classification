@@ -88,9 +88,7 @@ def generate_first_page_for_onepager(invoice: Canvas, invoice_data: dict) -> Non
     main_table.drawOn(invoice, MARGIN, MARGIN)
 
 
-def generate_first_page_for_multipager(
-    invoice: Canvas, invoice_data: dict
-) -> tuple[float, float]:
+def generate_first_page_for_multipager(invoice: Canvas, invoice_data: dict) -> tuple[float, float]:
     height_list = [HEIGHT * 0.15, HEIGHT * 0.10, HEIGHT * 0.65, HEIGHT * 0.10]
 
     line_items_table, subtotal, taxable = generate_line_items_table(height_list[2], 24)
@@ -125,19 +123,13 @@ def generate_second_page(
 ):
     height_list = [HEIGHT * 0.15, HEIGHT * 0.6, HEIGHT * 0.15, HEIGHT * 0.10]
 
-    line_items_table, subtotal_sp, taxable_sp = generate_line_items_table(
-        height_list[1], 24
-    )
+    line_items_table, subtotal_sp, taxable_sp = generate_line_items_table(height_list[1], 24)
 
     main_table = Table(
         [
             [generate_header(invoice_data, height_list[0])],
             [line_items_table],
-            [
-                generate_summary(
-                    height_list[2], subtotal_fp + subtotal_sp, taxable_fp + taxable_sp
-                )
-            ],
+            [generate_summary(height_list[2], subtotal_fp + subtotal_sp, taxable_fp + taxable_sp)],
             [generate_footer(invoice_data)],
         ],
         colWidths=WIDTH,
@@ -356,9 +348,7 @@ def _generate_summary_table(subtotal: float, taxable: float) -> Table:
 def generate_footer(footer_and_header_data: dict) -> list[Paragraph]:
     company = footer_and_header_data["company"]
 
-    footer_paragraph_1_style = ParagraphStyle(
-        name="footer_paragraph_1", alignment=TA_CENTER
-    )
+    footer_paragraph_1_style = ParagraphStyle(name="footer_paragraph_1", alignment=TA_CENTER)
     footer_paragraph_1 = Paragraph(
         """
     If you have any questions about this invoice, please contact
@@ -366,9 +356,7 @@ def generate_footer(footer_and_header_data: dict) -> list[Paragraph]:
         footer_paragraph_1_style,
     )
 
-    footer_paragraph_2_style = ParagraphStyle(
-        name="footer_paragraph_2", alignment=TA_CENTER
-    )
+    footer_paragraph_2_style = ParagraphStyle(name="footer_paragraph_2", alignment=TA_CENTER)
     footer_paragraph_2 = Paragraph(
         f"""
         {company.contact_person}, ☎ {company.phone},  ✉ {company.email}
@@ -376,9 +364,7 @@ def generate_footer(footer_and_header_data: dict) -> list[Paragraph]:
         footer_paragraph_2_style,
     )
 
-    footer_paragraph_3_style = ParagraphStyle(
-        name="footer_paragraph_3", alignment=TA_CENTER
-    )
+    footer_paragraph_3_style = ParagraphStyle(name="footer_paragraph_3", alignment=TA_CENTER)
     footer_paragraph_3 = Paragraph(
         """
         <b>

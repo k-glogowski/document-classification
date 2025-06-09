@@ -29,11 +29,11 @@ class AvgImageEncoder(nn.Module):
 
 class RecursiveImageEncoder(nn.Module):
     def __init__(
-            self,
-            backbone: nn.Module,
-            hidden_size: int = 512,
-            num_layers: int = 1,
-            dropout: float = 0,
+        self,
+        backbone: nn.Module,
+        hidden_size: int = 512,
+        num_layers: int = 1,
+        dropout: float = 0,
     ):
         super().__init__()
         self.backbone = backbone
@@ -69,8 +69,7 @@ class RecursiveImageEncoder(nn.Module):
     def _get_positional_embeddings(self, seq_len: int, embedding_dim: int, device: torch.device):
         position = torch.arange(seq_len).unsqueeze(1)
         div_term = torch.exp(
-            torch.arange(0, embedding_dim, 2)
-            * (-torch.log(torch.tensor(10000.0)) / embedding_dim)
+            torch.arange(0, embedding_dim, 2) * (-torch.log(torch.tensor(10000.0)) / embedding_dim)
         )
         pe = torch.zeros(seq_len, embedding_dim)
         pe[:, 0::2] = torch.sin(position * div_term)
@@ -78,10 +77,15 @@ class RecursiveImageEncoder(nn.Module):
         return pe.to(device)
 
 
-
 class MLP(nn.Module):
-    def __init__(self, input_size: int, hidden_shape: Sequence[int], output_size: int, activation: nn.Module = nn.ReLU(),
-                 dropout: float = 0.0):
+    def __init__(
+        self,
+        input_size: int,
+        hidden_shape: Sequence[int],
+        output_size: int,
+        activation: nn.Module = nn.ReLU(),
+        dropout: float = 0.0,
+    ):
         super().__init__()
         self.input_size = input_size
         self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
@@ -91,13 +95,19 @@ class MLP(nn.Module):
         self.out = nn.Linear(hidden_shape[-1], output_size)
 
     def __build_hidden_layers(self, input_size, hidden_shape, activation):
-        hidden_layers = [nn.Linear(input_size, hidden_shape[0]), activation, self.dropout]
+        hidden_layers = [
+            nn.Linear(input_size, hidden_shape[0]),
+            activation,
+            self.dropout,
+        ]
         for i in range(0, len(hidden_shape) - 1):
-            hidden_layers.extend([
-                nn.Linear(hidden_shape[i], hidden_shape[i + 1]),
-                activation,
-                self.dropout
-            ])
+            hidden_layers.extend(
+                [
+                    nn.Linear(hidden_shape[i], hidden_shape[i + 1]),
+                    activation,
+                    self.dropout,
+                ]
+            )
         return hidden_layers
 
     def forward(self, x):

@@ -5,7 +5,10 @@ generated using Kedro 0.19.13
 
 from kedro.pipeline import node, Pipeline, pipeline  # noqa
 
-from ml_pipelines.pipelines.data_preprocessing.nodes import convert_pdf_jpgs, split_dataset
+from ml_pipelines.pipelines.data_preprocessing.nodes import (
+    convert_pdf_jpgs,
+    split_dataset,
+)
 
 
 def create_data_preprocessing_pipeline() -> Pipeline:

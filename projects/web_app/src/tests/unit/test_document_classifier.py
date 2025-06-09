@@ -12,6 +12,7 @@ fake_script_model
 model_prediction
 # to prevent IDE from removing unused imports END
 
+
 def test_from_path():
     # given
     fd, model_path = tempfile.mkstemp(suffix=".pt")
@@ -35,7 +36,10 @@ def test_classify(fake_script_model, model_prediction, mocker):
     # given
     image = torch.ones((1, 3, 224, 224))
     length = torch.tensor([1])
-    mocker.patch("web_app.model.document_classifier.torch.jit.load", return_value=fake_script_model)
+    mocker.patch(
+        "web_app.model.document_classifier.torch.jit.load",
+        return_value=fake_script_model,
+    )
     forward_spy = mocker.spy(fake_script_model, "forward")
     expected_prediction = model_prediction
 

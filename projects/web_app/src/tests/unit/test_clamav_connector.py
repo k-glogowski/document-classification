@@ -23,7 +23,7 @@ def test_create_connection(fake_antivirus_socket_for_non_malformed_files, mocker
 
     # then
     assert socket is not None
-    assert type(socket) == fake_antivirus_socket_for_non_malformed_files.__class__
+    assert type(socket) is fake_antivirus_socket_for_non_malformed_files.__class__
     assert ping_spy.call_count == 1
 
 

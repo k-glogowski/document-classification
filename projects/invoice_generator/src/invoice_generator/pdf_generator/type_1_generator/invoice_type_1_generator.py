@@ -60,9 +60,7 @@ def generate_first_page(
     invoice.showPage()
 
 
-def generate_first_page_for_onepager(
-    invoice: Canvas, invoice_data: dict, totals: dict
-) -> None:
+def generate_first_page_for_onepager(invoice: Canvas, invoice_data: dict, totals: dict) -> None:
     height_list = [
         HEIGHT * 0.15,
         HEIGHT * 0.10,
@@ -99,9 +97,7 @@ def generate_first_page_for_onepager(
     main_table.drawOn(invoice, MARGIN, MARGIN)
 
 
-def generate_first_page_for_multipager(
-    invoice: Canvas, invoice_data: dict, totals: dict
-) -> None:
+def generate_first_page_for_multipager(invoice: Canvas, invoice_data: dict, totals: dict) -> None:
     height_list = [HEIGHT * 0.15, HEIGHT * 0.10, HEIGHT * 0.70, HEIGHT * 0.05]
 
     main_table = Table(
@@ -233,12 +229,8 @@ def _generate_left_header(width: float, height: float, company: Company) -> Tabl
     return left_header
 
 
-def _generate_right_header(
-    width: float, height: float, invoice_details: InvoiceDetails
-) -> Table:
-    barcode = code128.Code128(
-        f"{invoice_details.barcode}", barWidth=1, barHeight=height / 3 * 0.8
-    )
+def _generate_right_header(width: float, height: float, invoice_details: InvoiceDetails) -> Table:
+    barcode = code128.Code128(f"{invoice_details.barcode}", barWidth=1, barHeight=height / 3 * 0.8)
 
     header_right = Table(
         [
@@ -326,9 +318,7 @@ def generate_recipient_table(height: float) -> Table:
 
 
 def _generate_recipient_data(recipient: Company) -> Table:
-    recipient = Table(
-        [[recipient.name], [recipient.street], [recipient.city], [recipient.gln]]
-    )
+    recipient = Table([[recipient.name], [recipient.street], [recipient.city], [recipient.gln]])
 
     return recipient
 
@@ -373,9 +363,7 @@ def generate_line_items_table(
     return line_items
 
 
-def _generate_line_items_header(
-    height: float, invoice_details: InvoiceDetails
-) -> Table:
+def _generate_line_items_header(height: float, invoice_details: InvoiceDetails) -> Table:
     line_items_header = Table(
         [
             [
@@ -500,16 +488,10 @@ def _generate_list_items(
     )
 
     list_items.setStyle(
-        [
-            ("BOX", (0, i), (-1, i + 1), 1, colors.black)
-            for i in range(len(items))
-            if i % 2 == 0
-        ]
+        [("BOX", (0, i), (-1, i + 1), 1, colors.black) for i in range(len(items)) if i % 2 == 0]
     )
 
-    list_items.setStyle(
-        [("BOX", (i, 0), (i, -1), 1, colors.black) for i in range(len(items[0]))]
-    )
+    list_items.setStyle([("BOX", (i, 0), (i, -1), 1, colors.black) for i in range(len(items[0]))])
 
     return list_items
 
@@ -564,9 +546,7 @@ def generate_summary(height: float, totals: dict, invoice_data: dict) -> Table:
         [
             ["", "", "", ""],
             [
-                _generate_summary_totals(
-                    totals, invoice_data["invoice_details"].tax_rate
-                ),
+                _generate_summary_totals(totals, invoice_data["invoice_details"].tax_rate),
                 "",
                 "",
                 _generate_summary_to_pay(totals),

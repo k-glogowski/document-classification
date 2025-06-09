@@ -23,7 +23,7 @@ class ClassifierStub(nn.Module):
     def __init__(self):
         super().__init__()
 
-    def forward(self, x, l):
+    def forward(self, x, l):  # noqa: E741
         return torch.tensor([0.1, 0.6, 0.9, -0.01])
 
 
@@ -52,10 +52,12 @@ def fake_script_model():
 
 @pytest.fixture(scope="session")
 def model_prediction():
-    return [{'confidence': 0.385702520608902, 'label': 2},
-            {'confidence': 0.28573545813560486, 'label': 1},
-            {'confidence': 0.17330732941627502, 'label': 0},
-            {'confidence': 0.15525461733341217, 'label': 3}]
+    return [
+        {"confidence": 0.385702520608902, "label": 2},
+        {"confidence": 0.28573545813560486, "label": 1},
+        {"confidence": 0.17330732941627502, "label": 0},
+        {"confidence": 0.15525461733341217, "label": 3},
+    ]
 
 
 @pytest.fixture(scope="function")

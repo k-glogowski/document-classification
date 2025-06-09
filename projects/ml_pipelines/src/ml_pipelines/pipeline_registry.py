@@ -2,7 +2,9 @@
 
 from kedro.pipeline import Pipeline
 
-from ml_pipelines.pipelines.data_preprocessing.pipeline import create_data_preprocessing_pipeline
+from ml_pipelines.pipelines.data_preprocessing.pipeline import (
+    create_data_preprocessing_pipeline,
+)
 from ml_pipelines.pipelines.nn_model_inference import create_nn_model_inference_pipeline
 from ml_pipelines.pipelines.nn_model_training import create_nn_model_training_pipeline
 

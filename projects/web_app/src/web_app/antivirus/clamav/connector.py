@@ -12,9 +12,7 @@ class ClamavConnector:
         self.socket = self._create_socket(host, port)
 
     def is_alive(self):
-        logging.debug(
-            f"Checking if connection to Clamav on {self.host=}, {self.port=} is alive."
-        )
+        logging.debug(f"Checking if connection to Clamav on {self.host=}, {self.port=} is alive.")
         try:
             self.socket.ping()
         except clamd.ConnectionError as e:

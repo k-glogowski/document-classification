@@ -7,7 +7,7 @@ from fastapi import BackgroundTasks, FastAPI, File, UploadFile
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import JSONResponse
 from starlette.templating import Jinja2Templates
 
 from web_app.antivirus.clamav.connector import ClamavConnector
@@ -45,6 +45,7 @@ async def lifespan(app: FastAPI):
     print("Shutting down...")
     app.state.valkey_connector.close()
 
+
 setup_logging_with_correlation_id()
 
 app = FastAPI(lifespan=lifespan)
@@ -80,7 +81,11 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.get("/")
 async def main(request: Request):
-    return templates.TemplateResponse(request=request, name="upload_document.html", context={"APP_HOST": settings.APP_HOST})
+    return templates.TemplateResponse(
+        request=request,
+        name="upload_document.html",
+        context={"APP_HOST": settings.APP_HOST},
+    )
 
 
 @app.post("/predict")

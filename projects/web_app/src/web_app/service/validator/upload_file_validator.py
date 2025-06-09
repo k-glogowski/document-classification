@@ -5,7 +5,6 @@ from fastapi.exceptions import RequestValidationError
 
 
 class UploadFileValidator:
-
     def __init__(self):
         self.supported_content_types = [
             "application/pdf",
@@ -21,9 +20,7 @@ class UploadFileValidator:
             raise RequestValidationError(errors)
         logging.info("Upload file validation completed successfully.")
 
-    def _validate_content_type(
-        self, content_type: str | None, error_collector: list[str]
-    ) -> None:
+    def _validate_content_type(self, content_type: str | None, error_collector: list[str]) -> None:
         if content_type is None:
             error_collector.append("Content type is missing")
         elif content_type not in self.supported_content_types:

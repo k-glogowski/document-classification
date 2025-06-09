@@ -44,9 +44,7 @@ def generate_invoice_type_3(filename: str) -> None:
     invoice.save()
 
 
-def generate_first_page(
-    invoice: Canvas, invoice_data: dict, totals: dict, onepager: bool
-) -> None:
+def generate_first_page(invoice: Canvas, invoice_data: dict, totals: dict, onepager: bool) -> None:
     if onepager:
         generate_first_page_for_onepager(invoice, invoice_data, totals)
     else:
@@ -124,9 +122,7 @@ def generate_header(height: float, invoice_data: dict) -> Table:
 
     width_list = [WIDTH * 0.2, WIDTH * 0.4, WIDTH * 0.4]
 
-    logo = Image(
-        company.logo_path, width_list[0] * 0.9, height * 0.9, kind="proportional"
-    )
+    logo = Image(company.logo_path, width_list[0] * 0.9, height * 0.9, kind="proportional")
 
     header = Table(
         [
@@ -178,22 +174,12 @@ def generate_address(company: Company, width: float, height: float) -> Table:
     return address
 
 
-def generate_recipient_addresses(
-    recipient: Company, width: float, height: float
-) -> Table:
+def generate_recipient_addresses(recipient: Company, width: float, height: float) -> Table:
     rows_height = height / 2
     recipient = Table(
         [
-            [
-                generate_recipient_address(
-                    recipient, width, rows_height, "Legal Invoice Address"
-                )
-            ],
-            [
-                generate_recipient_address(
-                    recipient, width, rows_height, "Destination of Goods"
-                )
-            ],
+            [generate_recipient_address(recipient, width, rows_height, "Legal Invoice Address")],
+            [generate_recipient_address(recipient, width, rows_height, "Destination of Goods")],
         ]
     )
 
@@ -246,9 +232,7 @@ def generate_invoice_details_table(
     cell_width = WIDTH / 12
     cell_height = height / 5
 
-    document_type = _generate_document_type(
-        cell_width * 6, cell_height * 2, invoice_details
-    )
+    document_type = _generate_document_type(cell_width * 6, cell_height * 2, invoice_details)
     invoice_number = _generate_cell_with_title(
         cell_width * 3, cell_height, "Invoice Nr", invoice_details.invoice_nr
     )
@@ -282,9 +266,7 @@ def generate_invoice_details_table(
     goods_delivered_to = _generate_cell_with_title(
         cell_width * 2, cell_height, "Good Delivered To", recipient_city
     )
-    delivered_by = _generate_cell_with_title(
-        cell_width * 3, cell_height, "Delivered By", "TRUCK"
-    )
+    delivered_by = _generate_cell_with_title(cell_width * 3, cell_height, "Delivered By", "TRUCK")
     goods_appearance = _generate_cell_with_title(
         cell_width * 3, cell_height, "Goods Appearance", "Case"
     )
@@ -406,9 +388,7 @@ def generate_invoice_details_table(
     return details
 
 
-def _generate_document_type(
-    width: float, height: float, invoice_details: InvoiceDetails
-) -> Table:
+def _generate_document_type(width: float, height: float, invoice_details: InvoiceDetails) -> Table:
     document_type = Table(
         [
             ["DOCUMENT TYPE"],
@@ -433,9 +413,7 @@ def _generate_document_type(
     return document_type
 
 
-def _generate_cell_with_title(
-    width: float, height: float, title: str, value: Any
-) -> Table:
+def _generate_cell_with_title(width: float, height: float, title: str, value: Any) -> Table:
     cell_table = Table([[title], [value]], colWidths=width, rowHeights=height / 2)
 
     cell_table.setStyle(
@@ -466,9 +444,7 @@ def generate_line_items_table(
     for _ in range(item_nr):
         line_item = generate_line_item()
         totals["total_net_amount"] += line_item.net_amount
-        totals["total_tax_amount"] += (
-            line_item.net_amount * invoice_details.tax_rate / 100
-        )
+        totals["total_tax_amount"] += line_item.net_amount * invoice_details.tax_rate / 100
 
         items.append(
             [

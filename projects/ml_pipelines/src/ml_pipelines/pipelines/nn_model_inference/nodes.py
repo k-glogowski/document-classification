@@ -2,6 +2,7 @@
 This is a boilerplate pipeline 'nn_model_inference'
 generated using Kedro 0.19.13
 """
+
 import os
 import time
 
@@ -11,11 +12,17 @@ import timm
 import torch
 from PIL import Image
 from fsspec import AbstractFileSystem
-from torch.nn.functional import softmax, log_softmax
+from torch.nn.functional import softmax
 
 from ml_pipelines.collators import predict_collate_fn
 from ml_pipelines.image_transformers import transform
-from ml_pipelines.models import ModelState, DocumentClassifier, AvgImageEncoder, RecursiveImageEncoder, MLP
+from ml_pipelines.models import (
+    ModelState,
+    DocumentClassifier,
+    AvgImageEncoder,
+    RecursiveImageEncoder,
+    MLP,
+)
 from ml_pipelines.utils import get_filesystem, get_device, logger
 
 
@@ -23,16 +30,16 @@ def download_file(filepath: str, fs_args: dict, credentials: dict) -> str:
     local_path = f"projects/ml_pipelines/data/01_raw/inference/{int(time.time() * 1000)}.pdf"
     _fs: AbstractFileSystem = get_filesystem(filepath, fs_args, credentials)
 
-    with _fs.open(
-            filepath, mode="rb", credentials=credentials, fs_args=fs_args
-    ) as remote_file:
+    with _fs.open(filepath, mode="rb", credentials=credentials, fs_args=fs_args) as remote_file:
         with open(local_path, "wb") as local_file:
             local_file.write(remote_file.read())
 
     return local_path
 
 
-def convert_pdf_to_model_input(filepath: str, transformer_config: dict) -> tuple[torch.Tensor, torch.Tensor]:
+def convert_pdf_to_model_input(
+    filepath: str, transformer_config: dict
+) -> tuple[torch.Tensor, torch.Tensor]:
     images = []
     with pymupdf.open(filepath) as pdf:
         for i in range(len(pdf)):
@@ -50,7 +57,7 @@ def build_model(model_state_dict: dict) -> torch.nn.Module:
     model_state = ModelState.from_dict(model_state_dict)
     encoder = _build_encoder(model_state)
     classification_head = _build_classification_head(model_state)
-    model =  DocumentClassifier(encoder=encoder, classification_head=classification_head)
+    model = DocumentClassifier(encoder=encoder, classification_head=classification_head)
     model.to(get_device())
     return model
 
@@ -75,13 +82,11 @@ def _build_classification_head(model_state: ModelState) -> MLP:
         input_size=model_state.classification_head_input_size,
         hidden_shape=model_state.classification_head_hidden_shape,
         output_size=model_state.classification_head_output_size,
-        dropout=model_state.classification_head_dropout
+        dropout=model_state.classification_head_dropout,
     )
 
 
-def predict(
-        model: torch.nn.Module, model_input: tuple[torch.Tensor, torch.Tensor]
-) -> torch.Tensor:
+def predict(model: torch.nn.Module, model_input: tuple[torch.Tensor, torch.Tensor]) -> torch.Tensor:
     model.eval()
     with torch.no_grad():
         predictions = model(model_input)
@@ -92,7 +97,7 @@ def predict(
 def log_prediction_results(predicted_proba: torch.Tensor) -> None:
     predicted_proba_array = predicted_proba.cpu().numpy()
     labels_sorted_by_proba = np.argsort(-predicted_proba_array)
-    prediction_report = { label: predicted_proba_array[label] for label in labels_sorted_by_proba}
+    prediction_report = {label: predicted_proba_array[label] for label in labels_sorted_by_proba}
 
     for label, proba in prediction_report.items():
         logger.info(f"Label: {label}, Probability: {proba:.4f}")

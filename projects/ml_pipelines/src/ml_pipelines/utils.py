@@ -23,7 +23,7 @@ def get_model_device(model: torch.nn.Module) -> torch.device:
 
 
 def get_filesystem(
-        path: str, fs_args: dict | None = None, credentials: dict | None = None
+    path: str, fs_args: dict | None = None, credentials: dict | None = None
 ) -> AbstractFileSystem:
     _fs_args = deepcopy(fs_args) or {}
     _credentials = deepcopy(credentials) or {}

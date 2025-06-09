@@ -5,7 +5,9 @@ import pandas as pd
 import typer
 from tqdm import tqdm
 
-from invoice_generator.pdf_generator.invoice_generator_provider import provide_pdf_generator
+from invoice_generator.pdf_generator.invoice_generator_provider import (
+    provide_pdf_generator,
+)
 
 app = typer.Typer()
 
@@ -27,9 +29,7 @@ def generate_invoices(n: int = 5, path: str = "invoice_generator/resources/pdf/g
     metadata_df.to_csv(os.path.join(path, "metadata.csv"), index=False)
 
 
-def __add_metadata(
-        file_name: str, label: int, labels: dict[str, list[str | int]]
-) -> None:
+def __add_metadata(file_name: str, label: int, labels: dict[str, list[str | int]]) -> None:
     labels["path"].append(file_name)
     labels["label"].append(label)
 

@@ -2,6 +2,7 @@
 This is a boilerplate pipeline 'nn_model_training'
 generated using Kedro 0.19.13
 """
+
 from dataclasses import asdict
 from typing import Any, Callable, Literal
 
@@ -18,11 +19,20 @@ from datasets import ImageSequencesDataset
 from ml_pipelines.classification_report import ClassificationReport
 from ml_pipelines.early_stopper import EarlyStopper, StopMetric
 from ml_pipelines.image_transformers import transform
-from ml_pipelines.models import AvgImageEncoder, RecursiveImageEncoder, DocumentClassifier, MLP, ModelState
+from ml_pipelines.models import (
+    AvgImageEncoder,
+    RecursiveImageEncoder,
+    DocumentClassifier,
+    MLP,
+    ModelState,
+)
 from ml_pipelines.utils import get_device, logger, freez_model, get_model_device
 
 
-def build_model(config: dict[str, Any], init_model_state_dict: dict | None, ) -> DocumentClassifier:
+def build_model(
+    config: dict[str, Any],
+    init_model_state_dict: dict | None,
+) -> DocumentClassifier:
     encoder = _build_encoder(config["encoder"])
     classification_head = MLP(input_size=encoder.output_size, **config["classification_head"])
     model = DocumentClassifier(encoder=encoder, classification_head=classification_head)
@@ -31,7 +41,11 @@ def build_model(config: dict[str, Any], init_model_state_dict: dict | None, ) ->
     return model
 
 
-def _load_init_model_state(model: DocumentClassifier, init_model_state_dict: dict | None, config: dict[str, Any]):
+def _load_init_model_state(
+    model: DocumentClassifier,
+    init_model_state_dict: dict | None,
+    config: dict[str, Any],
+):
     if init_model_state_dict is None:
         logger.info("No init_model_state provided, skipping loading of initial model state.")
         return
@@ -48,8 +62,10 @@ def _load_init_model_state(model: DocumentClassifier, init_model_state_dict: dic
         logger.info("Model state loaded from init_model_state.")
 
     else:
-        logger.warning("Model state not loaded from init_model_state, because configs are not equal. "
-                       "Please check the model configuration and init_model_state.")
+        logger.warning(
+            "Model state not loaded from init_model_state, because configs are not equal. "
+            "Please check the model configuration and init_model_state."
+        )
 
 
 def _build_encoder(config: dict[str, Any]) -> AvgImageEncoder | RecursiveImageEncoder:
@@ -62,16 +78,18 @@ def _build_encoder(config: dict[str, Any]) -> AvgImageEncoder | RecursiveImageEn
     return encoder
 
 
-def build_image_transformer(config: dict[str, Any], seed: int) -> Callable[[Image.Image], torch.Tensor]:
+def build_image_transformer(
+    config: dict[str, Any], seed: int
+) -> Callable[[Image.Image], torch.Tensor]:
     return transform(config, seed)
 
 
 def build_dataloader(
-        dataset: ImageSequencesDataset,
-        image_transformer: Callable[[Image.Image], torch.Tensor],
-        batch_size: int,
-        collate_fn: Callable[[list], Any],
-        shuffle: bool = False,
+    dataset: ImageSequencesDataset,
+    image_transformer: Callable[[Image.Image], torch.Tensor],
+    batch_size: int,
+    collate_fn: Callable[[list], Any],
+    shuffle: bool = False,
 ) -> DataLoader:
     dataloader = DataLoader(
         dataset.with_transform(image_transformer),
@@ -86,11 +104,13 @@ def build_criterion() -> nn.Module:
     return nn.CrossEntropyLoss()
 
 
-def train(model: DocumentClassifier,
-          train_dataloader: DataLoader,
-          valid_dataloader: DataLoader,
-          criterion: nn.Module,
-          config: dict[str, Any]) -> DocumentClassifier:
+def train(
+    model: DocumentClassifier,
+    train_dataloader: DataLoader,
+    valid_dataloader: DataLoader,
+    criterion: nn.Module,
+    config: dict[str, Any],
+) -> DocumentClassifier:
     model.to(get_device())
     freez_model(model.encoder.backbone)
     classification_report = ClassificationReport(get_model_device(model))
@@ -98,14 +118,18 @@ def train(model: DocumentClassifier,
     stop_metric = StopMetric[config["stop_metric"]]
     optimizer = optim.Adam(model.parameters(), **config["optimizer"])
     for epoch in tqdm(range(config["epochs"])):
-        metrics_train = _train_one_epoch(model, train_dataloader, optimizer, criterion, classification_report)
+        metrics_train = _train_one_epoch(
+            model, train_dataloader, optimizer, criterion, classification_report
+        )
         metrics_valid = _evaluate(model, valid_dataloader, criterion, classification_report)
         logger.info(f"Epoch {epoch + 1}:")
         _log_metrics("train", *metrics_train, epoch)
         _log_metrics("val", *metrics_valid, epoch)
 
         if early_stopper.early_stop(metrics_valid[stop_metric.value], model):
-            logger.info(f"Early stopping on epoch {epoch + 1}, {stop_metric.name}: {metrics_valid[stop_metric.value]}")
+            logger.info(
+                f"Early stopping on epoch {epoch + 1}, {stop_metric.name}: {metrics_valid[stop_metric.value]}"
+            )
             break
     if early_stopper.best_model_state_dict is not None:
         model.load_state_dict(early_stopper.best_model_state_dict)
@@ -113,8 +137,13 @@ def train(model: DocumentClassifier,
     return model
 
 
-def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, optimizer: optim.Optimizer,
-                     criterion: nn.Module, classification_report: ClassificationReport):
+def _train_one_epoch(
+    model: DocumentClassifier,
+    train_dataloader: DataLoader,
+    optimizer: optim.Optimizer,
+    criterion: nn.Module,
+    classification_report: ClassificationReport,
+):
     model.train()
     model_device = get_model_device(model)
     epoch_loss = 0
@@ -123,7 +152,11 @@ def _train_one_epoch(model: DocumentClassifier, train_dataloader: DataLoader, op
     optimizer.zero_grad()
 
     for items, lengths, labels in tqdm(train_dataloader):
-        items, lengths, labels = items.to(model_device), lengths.to(model_device), labels.to(model_device)
+        items, lengths, labels = (
+            items.to(model_device),
+            lengths.to(model_device),
+            labels.to(model_device),
+        )
         output = model(items, lengths)
         _, labels_pred = output.max(dim=1)
 
@@ -145,8 +178,12 @@ def evaluate_on_test(model: DocumentClassifier, dataloader: DataLoader, criterio
     _log_metrics("test", *metrics)
 
 
-def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.Module,
-              classification_report: ClassificationReport):
+def _evaluate(
+    model: DocumentClassifier,
+    dataloader: DataLoader,
+    criterion: nn.Module,
+    classification_report: ClassificationReport,
+):
     model.eval()
     freez_model(model.encoder.backbone)
     model_device = get_model_device(model)
@@ -156,7 +193,11 @@ def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.M
         y_pred = torch.empty(0).to(model_device)
 
         for items, lengths, labels in tqdm(dataloader):
-            items, lengths, labels = items.to(model_device), lengths.to(model_device), labels.to(model_device)
+            items, lengths, labels = (
+                items.to(model_device),
+                lengths.to(model_device),
+                labels.to(model_device),
+            )
             output = model(items, lengths)
             _, labels_pred = output.max(dim=1)
 
@@ -170,10 +211,18 @@ def _evaluate(model: DocumentClassifier, dataloader: DataLoader, criterion: nn.M
     return avg_epoch_loss, accuracy, precision, recall, f1
 
 
-def _log_metrics(stage: Literal["train", "val", "test"], loss: float, accuracy: float, precision: float, recall: float,
-                 f1: float, epoch: int | None = None):
+def _log_metrics(
+    stage: Literal["train", "val", "test"],
+    loss: float,
+    accuracy: float,
+    precision: float,
+    recall: float,
+    f1: float,
+    epoch: int | None = None,
+):
     logger.info(
-        f"{stage}_loss={loss}, {stage}_accuracy={accuracy}, {stage}_precision={precision}, {stage}_recall={recall}, {stage}_f1={f1}")
+        f"{stage}_loss={loss}, {stage}_accuracy={accuracy}, {stage}_precision={precision}, {stage}_recall={recall}, {stage}_f1={f1}"
+    )
     mlflow.log_metric(f"{stage}_loss", loss, step=epoch)
     mlflow.log_metric(f"{stage}_accuracy", accuracy, step=epoch)
     mlflow.log_metric(f"{stage}_precision", precision, step=epoch)

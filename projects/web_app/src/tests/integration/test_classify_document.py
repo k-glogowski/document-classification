@@ -3,7 +3,9 @@ import pytest
 from tests.fixture import (
     fake_antivirus_socket_for_non_malformed_files,
     fake_valkey,
-    one_page_document_content, fake_script_model, model_prediction,
+    one_page_document_content,
+    fake_script_model,
+    model_prediction,
 )
 from tests.integration.fixture import (
     document_hash,
@@ -24,18 +26,18 @@ one_page_document_content
 fake_valkey
 fake_antivirus_socket_for_non_malformed_files
 fake_script_model
-model_prediction
+(model_prediction,)
 # to prevent IDE from removing unused imports END
 
 
 def test_document_clusterized_correctly(
-        initialized_app,
-        request_body,
-        request_headers,
-        request_endpoint,
-        document_hash,
-        model_prediction,
-        mocker,
+    initialized_app,
+    request_body,
+    request_headers,
+    request_endpoint,
+    document_hash,
+    model_prediction,
+    mocker,
 ):
     redis_read_spy = mocker.spy(ValkeyClient, "read")
     redis_write_spy = mocker.spy(ValkeyClient, "write")
@@ -83,7 +85,7 @@ def test_document_clusterized_correctly(
 
 @pytest.mark.parametrize("error", [Exception, APIError])
 def test_receive_500_when_error_raised_in_api(
-        initialized_app, request_body, request_headers, request_endpoint, error, mocker
+    initialized_app, request_body, request_headers, request_endpoint, error, mocker
 ):
     # given
     mocker.patch.object(DocumentClassifier, "classify", side_effect=error)
@@ -104,9 +106,9 @@ def test_receive_500_when_error_raised_in_api(
 
 
 def test_received_422_when_at_least_one_body_param_is_invalid(
-        initialized_app,
-        request_headers,
-        request_endpoint,
+    initialized_app,
+    request_headers,
+    request_endpoint,
 ):
     # given
     request_body = {"document": ("test.pdf", b"123", "application/json")}

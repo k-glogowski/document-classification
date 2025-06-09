@@ -16,7 +16,7 @@ def test_create_connection(mocker, fake_valkey):
 
     # then
     assert connector is not None
-    assert type(connector) == fake_valkey.__class__
+    assert type(connector) is fake_valkey.__class__
     assert ping_spy.call_count == 1
 
 

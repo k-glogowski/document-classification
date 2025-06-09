@@ -54,9 +54,7 @@ def split_dataset(
     train_full, test = train_test_split(
         all_data, test_size=dataset_sizes["test"], random_state=seed
     )
-    train, val = train_test_split(
-        train_full, test_size=dataset_sizes["val"], random_state=seed
-    )
+    train, val = train_test_split(train_full, test_size=dataset_sizes["val"], random_state=seed)
 
     return train, val, test
 

@@ -75,9 +75,7 @@ class MlFlowHook:
             "pipeline": pipeline_name,
         }
         run_name = f"{dt.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}"
-        mlflow.start_run(
-            run_name=run_name, tags=tags, description="Documents clustering by Kedro"
-        )
+        mlflow.start_run(run_name=run_name, tags=tags, description="Documents clustering by Kedro")
         mlflow.log_params(flatdict.FlatDict(self.params, delimiter="."))
 
     @hook_impl

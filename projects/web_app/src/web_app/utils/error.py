@@ -37,7 +37,5 @@ class ClamavConnectionError(APIError):
 
 class ClamavConnectionNotAliveError(APIError):
     def __init__(self, socket_host: str, socket_port: int):
-        self._msg = (
-            f"Connection to ClamAV is not alive on {socket_host=}, {socket_port=}."
-        )
+        self._msg = f"Connection to ClamAV is not alive on {socket_host=}, {socket_port=}."
         super().__init__(self._msg)
