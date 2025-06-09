@@ -19,7 +19,7 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: Install dependencies
-        run: uv sync --locked --no-install-project --no-editable --no-default --group lint
+        run: uv sync --locked --no-install-project --no-editable --no-default-groups --group lint
 
       - name: Run ruff
         run: uv run ruff check

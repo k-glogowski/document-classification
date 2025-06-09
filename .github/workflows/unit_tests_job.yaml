@@ -19,7 +19,7 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: Install dependencies
-        run: uv sync --locked --no-install-project --no-editable --group dev --extra cpu
+        run: uv sync --locked --no-install-project --no-editable --group web-app --extra cpu
 
       - name: Run tests
         run: uv run pytest -v
