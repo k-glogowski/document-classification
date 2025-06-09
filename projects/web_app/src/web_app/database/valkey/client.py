@@ -2,14 +2,13 @@ import json
 import logging
 
 from web_app.database.valkey.connector import ValkeyConnector
-from web_app.model.document_classifier import ClassificationResult
 
 
 class ValkeyClient:
     def __init__(self, connector: ValkeyConnector):
         self.connector = connector
 
-    def read(self, key: str) -> list[ClassificationResult] | None:
+    def read(self, key: str) -> list[dict[str, int | float]] | None:
         logging.info("Getting response from Valkey")
         self.connector.is_alive()
         raw_value = self.connector.connection.get(key)
@@ -21,7 +20,7 @@ class ValkeyClient:
             logging.info("Response not available in Valkey")
             return None
 
-    def write(self, key: str, value: list[ClassificationResult]) -> None:
+    def write(self, key: str, value: list[dict[str, int | float]]) -> None:
         logging.info("Saving data to Valkey")
         self.connector.is_alive()
         value_to_save = json.dumps(value)

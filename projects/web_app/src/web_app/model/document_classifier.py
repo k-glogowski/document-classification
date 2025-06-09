@@ -10,7 +10,7 @@ from web_app.utils.device import get_device
 
 
 @dataclass
-class ClassificationResult:
+class ClassificationOutput:
     label: int
     confidence: float
 
@@ -26,14 +26,17 @@ class DocumentClassifier:
         model = torch.jit.load(path).to(get_device())
         return cls(model)
 
-    def classify(self, document_as_images: torch.Tensor, lengths: torch.Tensor) -> list[ClassificationResult]:
+    def classify(self, document_as_images: torch.Tensor, lengths: torch.Tensor) -> list[dict[str, int | float]]:
         with torch.no_grad():
             output = self.model(document_as_images, lengths).squeeze(0)
 
         predicted_proba = softmax(output, dim=0).cpu().numpy()
         labels_sorted_by_proba = np.argsort(-predicted_proba)
-        classification_output = [
-            ClassificationResult(label, predicted_proba[label]) for label in labels_sorted_by_proba
+        classification_result = [
+            {
+                "label": int(label),
+                "confidence": float(predicted_proba[label])
+            } for label in labels_sorted_by_proba
         ]
 
-        return classification_output
+        return classification_result
