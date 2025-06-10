@@ -26,7 +26,9 @@ services:
       - "3310:3310"
 
   valkey:
-    image: valkey-custom:v1
+    build:
+      context: ../../../../..
+      dockerfile: projects/web_app/src/deploy/docker/Dockerfile-valkey
     ports:
       - "6379:6379"
     healthcheck:

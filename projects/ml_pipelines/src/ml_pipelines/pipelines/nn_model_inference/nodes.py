@@ -89,8 +89,8 @@ def _build_classification_head(model_state: ModelState) -> MLP:
 def predict(model: torch.nn.Module, model_input: tuple[torch.Tensor, torch.Tensor]) -> torch.Tensor:
     model.eval()
     with torch.no_grad():
-        predictions = model(model_input)
-        predictions_proba = softmax(predictions)
+        predictions = model(*model_input)
+        predictions_proba = softmax(predictions, dim=1)
     return predictions_proba.squeeze(0)
 
 
