@@ -14,7 +14,7 @@ from web_app.antivirus.clamav.connector import ClamavConnector
 from web_app.antivirus.clamav.scanner import AntivirusScanner
 from web_app.database.valkey.client import ValkeyClient
 from web_app.database.valkey.connector import ValkeyConnector
-from web_app.service.mapper.document_mapper import DocumentMapper
+from web_app.service.mapper.document_mapper import to_model_input
 from web_app.service.middleware.correlation import CorrelationIdMiddleware
 from web_app.service.middleware.request_time import RequestProcessingTimeMiddleware
 from web_app.service.validator.upload_file_validator import UploadFileValidator
@@ -37,7 +37,6 @@ async def lifespan(app: FastAPI):
     app.state.antivirus = AntivirusScanner(clamav_connector)
     app.state.valkey_connector = valkey_connector
     app.state.valkey_client = ValkeyClient(valkey_connector)
-    app.state.mapper = DocumentMapper()
     app.state.model = DocumentClassifier.from_path(settings.MODEL_PATH)
 
     yield
@@ -100,7 +99,7 @@ async def predict(
     prediction = app.state.valkey_client.read(document_hash)
 
     if prediction is None:
-        model_input = app.state.mapper.to_model_input(document_bytes)
+        model_input = to_model_input(document_bytes)
         prediction = app.state.model.classify(*model_input)
         background_tasks.add_task(
             func=write_to_valkey,

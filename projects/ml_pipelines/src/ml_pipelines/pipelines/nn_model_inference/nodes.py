@@ -38,7 +38,7 @@ def download_file(filepath: str, fs_args: dict, credentials: dict) -> str:
 
 
 def convert_pdf_to_model_input(
-    filepath: str, transformer_config: dict
+    filepath: str, transformer_config: dict | None = None
 ) -> tuple[torch.Tensor, torch.Tensor]:
     images = []
     with pymupdf.open(filepath) as pdf:

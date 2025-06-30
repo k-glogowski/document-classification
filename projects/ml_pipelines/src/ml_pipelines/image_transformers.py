@@ -7,14 +7,24 @@ from PIL import Image
 
 
 def transform(
-    config: dict[str, Any], seed: int | None = None
+    config: dict[str, Any] | None, seed: int | None = None
 ) -> Callable[[Image.Image], torch.Tensor]:
+
+    if config is None:
+        config = {
+            "image_size": {"height": 224, "width": 224},
+            "normalization": {"mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
+            "gaussian_blur_proba": 0,
+            "random_brightness_contrast_proba": 0,
+            "to_gray_proba": 0,
+        }
+
     base_transform = A.Compose(
         [
             A.Resize(**config["image_size"]),
-            A.GaussianBlur(p=config.get("gaussian_blur_proba", 0)),
-            A.RandomBrightnessContrast(p=config.get("random_brightness_contrast_proba", 0)),
-            A.ToGray(p=config.get("to_gray_proba", 0)),
+            A.GaussianBlur(p=config.get("gaussian_blur_proba")),
+            A.RandomBrightnessContrast(p=config.get("random_brightness_contrast_proba")),
+            A.ToGray(p=config.get("to_gray_proba")),
             A.Normalize(
                 mean=tuple(config["normalization"]["mean"]),
                 std=tuple(config["normalization"]["std"]),
@@ -23,7 +33,5 @@ def transform(
         ],
         seed=seed,
     )
-
-    # final_transform = lambda img: base_transform(image=np.array(img))["image"]
 
     return lambda img: base_transform(image=np.array(img))["image"]
