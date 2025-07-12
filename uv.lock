@@ -585,7 +585,6 @@ dependencies = [
     { name = "pillow" },
     { name = "pymupdf" },
     { name = "python-magic" },
-    { name = "python-magic-bin" },
     { name = "timm" },
 ]
 
@@ -633,6 +632,9 @@ web-app = [
     { name = "jinja2" },
     { name = "valkey" },
 ]
+windows = [
+    { name = "python-magic-bin" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -643,7 +645,6 @@ requires-dist = [
     { name = "pillow", specifier = "~=11.2.1" },
     { name = "pymupdf", specifier = "~=1.26.0" },
     { name = "python-magic", specifier = "~=0.4.27" },
-    { name = "python-magic-bin", specifier = "~=0.4.14" },
     { name = "timm", specifier = "~=1.0.15" },
     { name = "torch", marker = "extra == 'cpu'", specifier = "~=2.7.0", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "document-classification", extra = "cpu" } },
     { name = "torch", marker = "extra == 'cu126'", specifier = "~=2.7.0", index = "https://download.pytorch.org/whl/cu126", conflict = { package = "document-classification", extra = "cu126" } },
@@ -682,6 +683,7 @@ web-app = [
     { name = "jinja2", specifier = "~=3.1.6" },
     { name = "valkey", specifier = "~=6.1.0" },
 ]
+windows = [{ name = "python-magic-bin", specifier = "~=0.4.14" }]
 
 [[package]]
 name = "dynaconf"
