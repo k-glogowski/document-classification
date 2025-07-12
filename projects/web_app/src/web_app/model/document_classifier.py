@@ -1,9 +1,7 @@
 import logging
 
-import numpy as np
 import torch
 from torch.jit import ScriptModule
-from torch.nn.functional import softmax
 
 from web_app.utils.device import get_device
 
@@ -23,13 +21,5 @@ class DocumentClassifier:
         self, document_as_images: torch.Tensor, lengths: torch.Tensor
     ) -> list[dict[str, int | float]]:
         with torch.no_grad():
-            output = self.model(document_as_images, lengths).squeeze(0)
-
-        predicted_proba = softmax(output, dim=0).cpu().numpy()
-        labels_sorted_by_proba = np.argsort(-predicted_proba)
-        classification_result = [
-            {"label": int(label), "confidence": float(predicted_proba[label])}
-            for label in labels_sorted_by_proba
-        ]
-
-        return classification_result
+            output = self.model.predict_proba(document_as_images, lengths)
+        return output

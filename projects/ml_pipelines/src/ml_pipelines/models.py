@@ -3,6 +3,7 @@ from typing import Sequence
 
 import torch
 from torch import nn
+from torch.nn.functional import softmax
 from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence
 
 
@@ -129,6 +130,18 @@ class DocumentClassifier(nn.Module):
 
     def flatten_parameters(self):
         self.encoder.flatten_parameters()
+
+    @torch.jit.export
+    def predict_proba(self, x: torch.Tensor, lengths: torch.Tensor) -> list[dict[str, int | float]]:
+        output = self.forward(x, lengths).squeeze(0)
+        predicted_proba = softmax(output, dim=0).cpu()
+        labels_sorted_by_proba = torch.argsort(predicted_proba, descending=True)
+        classification_result = [
+            {"label": int(label), "confidence": float(predicted_proba[label])}
+            for label in labels_sorted_by_proba
+        ]
+
+        return classification_result
 
 
 @dataclass

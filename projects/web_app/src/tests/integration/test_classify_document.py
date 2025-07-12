@@ -1,6 +1,3 @@
-import os
-import sys
-
 import pytest
 
 from tests.fixture import (
@@ -29,16 +26,10 @@ one_page_document_content
 fake_valkey
 fake_antivirus_socket_for_non_malformed_files
 fake_script_model
-(model_prediction,)
+model_prediction
+
+
 # to prevent IDE from removing unused imports END
-
-
-project_a_path = os.path.abspath(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../ml_pipelines"))
-)
-
-# Add it to sys.path
-sys.path.insert(0, project_a_path)
 
 
 def test_document_clusterized_correctly(

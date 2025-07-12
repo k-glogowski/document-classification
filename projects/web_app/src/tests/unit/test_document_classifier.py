@@ -40,7 +40,7 @@ def test_classify(fake_script_model, model_prediction, mocker):
         "web_app.model.document_classifier.torch.jit.load",
         return_value=fake_script_model,
     )
-    forward_spy = mocker.spy(fake_script_model, "forward")
+    predict_proba_spy = mocker.spy(fake_script_model, "predict_proba")
     expected_prediction = model_prediction
 
     # when
@@ -50,6 +50,6 @@ def test_classify(fake_script_model, model_prediction, mocker):
     # then
     assert prediction is not None
     assert prediction == expected_prediction
-    assert forward_spy.call_count == 1
-    assert forward_spy.call_args.args[0].equal(image)
-    assert forward_spy.call_args.args[1].equal(length)
+    assert predict_proba_spy.call_count == 1
+    assert predict_proba_spy.call_args.args[0].equal(image)
+    assert predict_proba_spy.call_args.args[1].equal(length)

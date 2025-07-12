@@ -26,6 +26,15 @@ class ClassifierStub(nn.Module):
     def forward(self, x, l):  # noqa: E741
         return torch.tensor([0.1, 0.6, 0.9, -0.01])
 
+    @torch.jit.export
+    def predict_proba(self, x, l):
+        return [
+            {"confidence": 0.385702520608902, "label": 2},
+            {"confidence": 0.28573545813560486, "label": 1},
+            {"confidence": 0.17330732941627502, "label": 0},
+            {"confidence": 0.15525461733341217, "label": 3},
+        ]
+
 
 @pytest.fixture(scope="session")
 def one_page_document_content():
