@@ -16,6 +16,7 @@ from torch.nn.functional import softmax
 
 from ml_pipelines.collators import predict_collate_fn
 from ml_pipelines.image_transformers import transform
+from ml_pipelines.input_file_validator import InputFileValidator
 from ml_pipelines.models import (
     ModelState,
     DocumentClassifier,
@@ -35,6 +36,15 @@ def download_file(filepath: str, fs_args: dict, credentials: dict) -> str:
             local_file.write(remote_file.read())
 
     return local_path
+
+
+def validate_file(filepath: str) -> str:
+    with open(filepath, mode="rb") as file:
+        validator = InputFileValidator()
+        errors = validator.validate(file)
+    if errors:
+        raise ValueError(f"File validation failed: {errors}")
+    return filepath
 
 
 def convert_pdf_to_model_input(

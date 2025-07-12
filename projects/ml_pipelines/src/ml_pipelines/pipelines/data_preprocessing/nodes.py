@@ -7,12 +7,13 @@ from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
-from fsspec import AbstractFileSystem
 from PIL import Image
+from fsspec import AbstractFileSystem
 from pymupdf import Page, pymupdf
 from sklearn.model_selection import train_test_split
 
-from ml_pipelines.utils import get_filesystem
+from ml_pipelines.input_file_validator import InputFileValidator
+from ml_pipelines.utils import get_filesystem, logger
 
 
 def convert_pdf_jpgs(
@@ -24,26 +25,34 @@ def convert_pdf_jpgs(
     _fs: AbstractFileSystem = get_filesystem(output_dir, fs_args, credentials)
 
     output: dict = {}
+    validator = InputFileValidator()
 
     for row in dataset.itertuples(index=False):
         jpgs_dir_name = __convert_pdf_name_to_dir_name(row.path)
         image_paths = []
 
         with _fs.open(row.path, "rb") as f:
-            file = f.read()
+            errors = validator.validate(f)
+            if len(errors) == 0:
+                file = f.read()
 
-        with pymupdf.open(stream=file, filetype="pdf") as pdf:
-            for i in range(len(pdf)):
-                page = pdf.load_page(i)
-                img_buffer = __convert_pdf_page_to_img_buffer(page)
-                image_path = f"{output_dir}/{jpgs_dir_name}/{jpgs_dir_name}_{i}.jpg"
-                image_paths.append(image_path)
+        if len(errors) == 0:
+            with pymupdf.open(stream=file, filetype="pdf") as pdf:
+                for i in range(len(pdf)):
+                    page = pdf.load_page(i)
+                    img_buffer = __convert_pdf_page_to_img_buffer(page)
+                    image_path = f"{output_dir}/{jpgs_dir_name}/{jpgs_dir_name}_{i}.jpg"
+                    image_paths.append(image_path)
 
-                with _fs.open(image_path, "wb") as f:
-                    f.write(img_buffer.getvalue())
+                    with _fs.open(image_path, "wb") as f:
+                        f.write(img_buffer.getvalue())
 
-        output.setdefault("paths", []).append(image_paths)
-        output.setdefault("label", []).append(row.label)
+            output.setdefault("paths", []).append(image_paths)
+            output.setdefault("label", []).append(row.label)
+        else:
+            logger.warning(
+                f"File validation failed for {row.path}: {errors}. File not included into final dataset."
+            )
 
     return pd.DataFrame(output)
 

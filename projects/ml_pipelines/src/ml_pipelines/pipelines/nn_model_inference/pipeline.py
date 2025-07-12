@@ -11,6 +11,7 @@ from ml_pipelines.pipelines.nn_model_inference.nodes import (
     build_model,
     predict,
     log_prediction_results,
+    validate_file,
 )
 
 
@@ -24,8 +25,14 @@ def create_nn_model_inference_pipeline(**kwargs) -> Pipeline:
                 func=download_file,
             ),
             node(
+                name="validate_pdf_node",
+                inputs=["local_path"],
+                outputs="validated_local_path",
+                func=validate_file,
+            ),
+            node(
                 name="convert_pdf_to_model_input_node",
-                inputs=["local_path", "params:predict.transformer"],
+                inputs=["validated_local_path"],
                 outputs="model_input",
                 func=convert_pdf_to_model_input,
             ),

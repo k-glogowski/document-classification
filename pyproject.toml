@@ -11,6 +11,8 @@ dependencies = [
     "pandas~=2.2.3",
     "pillow~=11.2.1",
     "pymupdf~=1.26.0",
+    "python-magic~=0.4.27",
+    "python-magic-bin~=0.4.14",
     "timm~=1.0.15",
 ]
 
@@ -105,3 +107,10 @@ exclude = ["*.ipynb"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/*.py" = ["F401", "F811"]
+
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "projects/web_app/src/web_app",
+    "projects/ml_pipelines/src",
+]

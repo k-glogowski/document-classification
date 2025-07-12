@@ -1,3 +1,4 @@
+import io
 import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -92,9 +93,9 @@ async def predict(
     document: Annotated[UploadFile, File(description="File as UploadFile")],
     background_tasks: BackgroundTasks,
 ) -> JSONResponse:
-    app.state.validator.validate(document)
     document_bytes = await document.read()
     app.state.antivirus.scan(document_bytes)
+    app.state.validator.validate(io.BytesIO(document_bytes))
     document_hash = calculate_hash(document_bytes)
     prediction = app.state.valkey_client.read(document_hash)
 

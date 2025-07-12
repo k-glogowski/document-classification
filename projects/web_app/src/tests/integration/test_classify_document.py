@@ -1,3 +1,6 @@
+import os
+import sys
+
 import pytest
 
 from tests.fixture import (
@@ -28,6 +31,14 @@ fake_antivirus_socket_for_non_malformed_files
 fake_script_model
 (model_prediction,)
 # to prevent IDE from removing unused imports END
+
+
+project_a_path = os.path.abspath(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../ml_pipelines"))
+)
+
+# Add it to sys.path
+sys.path.insert(0, project_a_path)
 
 
 def test_document_clusterized_correctly(
@@ -111,7 +122,7 @@ def test_received_422_when_at_least_one_body_param_is_invalid(
     request_endpoint,
 ):
     # given
-    request_body = {"document": ("test.pdf", b"123", "application/json")}
+    request_body = {"document": ("test.pdf", bytes(10 * 1024 * 1024 + 10), "application/pdf")}
 
     # when
     response = initialized_app.post(
