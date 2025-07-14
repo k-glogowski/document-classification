@@ -3,19 +3,15 @@ This is a boilerplate pipeline 'nn_model_inference'
 generated using Kedro 0.19.13
 """
 
-import os
 import time
 
 import numpy as np
-import pymupdf
 import timm
 import torch
-from PIL import Image
 from fsspec import AbstractFileSystem
 from torch.nn.functional import softmax
 
-from ml_pipelines.collators import predict_collate_fn
-from ml_pipelines.image_transformers import transform
+from ml_pipelines.converters import pdf_to_model_input
 from ml_pipelines.input_file_validator import InputFileValidator
 from ml_pipelines.models import (
     ModelState,
@@ -24,7 +20,9 @@ from ml_pipelines.models import (
     RecursiveImageEncoder,
     MLP,
 )
-from ml_pipelines.utils import get_filesystem, get_device, logger
+from ml_pipelines.torch_utils import get_device
+from ml_pipelines.file_system_utils import get_filesystem
+from ml_pipelines.logger import logger
 
 
 def download_file(filepath: str, fs_args: dict, credentials: dict) -> str:
@@ -50,17 +48,7 @@ def validate_file(filepath: str) -> str:
 def convert_pdf_to_model_input(
     filepath: str, transformer_config: dict | None = None
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    images = []
-    with pymupdf.open(filepath) as pdf:
-        for i in range(len(pdf)):
-            page = pdf.load_page(i)
-            pix = page.get_pixmap()
-            image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-            images.append(transform(transformer_config)(image).to(get_device()))
-
-    os.remove(filepath)
-
-    return predict_collate_fn([images])
+    return pdf_to_model_input(filepath, transformer_config)
 
 
 def build_model(model_state_dict: dict) -> torch.nn.Module:

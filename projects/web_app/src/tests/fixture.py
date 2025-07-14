@@ -27,7 +27,7 @@ class ClassifierStub(nn.Module):
         return torch.tensor([0.1, 0.6, 0.9, -0.01])
 
     @torch.jit.export
-    def predict_proba(self, x, l): # noqa: E741
+    def predict_proba(self, x, l):  # noqa: E741
         return [
             {"confidence": 0.385702520608902, "label": 2},
             {"confidence": 0.28573545813560486, "label": 1},

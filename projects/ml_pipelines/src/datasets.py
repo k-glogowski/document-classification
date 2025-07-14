@@ -13,7 +13,7 @@ from PIL import Image
 from torch import nn, ScriptModule
 from torch.utils.data import Dataset
 
-from ml_pipelines.utils import get_filesystem
+from ml_pipelines.file_system_utils import get_filesystem
 
 
 class ImageSequencesDataset(Dataset, AbstractDataset[pd.DataFrame, "ImageSequencesDataset"]):

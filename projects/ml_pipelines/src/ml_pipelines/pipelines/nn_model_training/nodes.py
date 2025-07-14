@@ -26,7 +26,8 @@ from ml_pipelines.models import (
     MLP,
     ModelState,
 )
-from ml_pipelines.utils import get_device, logger, freez_model, get_model_device
+from ml_pipelines.torch_utils import get_device, freez_model, get_model_device
+from ml_pipelines.logger import logger
 
 
 def build_model(

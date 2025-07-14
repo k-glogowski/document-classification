@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: document-classification-api
-          image: web_app:v2
+          image: web_app:v1
           ports:
             - containerPort: 8080
           imagePullPolicy: Never

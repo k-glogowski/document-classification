@@ -13,7 +13,8 @@ from pymupdf import Page, pymupdf
 from sklearn.model_selection import train_test_split
 
 from ml_pipelines.input_file_validator import InputFileValidator
-from ml_pipelines.utils import get_filesystem, logger
+from ml_pipelines.file_system_utils import get_filesystem
+from ml_pipelines.logger import logger
 
 
 def convert_pdf_jpgs(
