@@ -1,7 +1,7 @@
 import io
 import logging
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Callable
 
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, File, UploadFile, APIRouter
@@ -82,21 +82,18 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     return await request_validation_exception_handler(request, exc)
 
 
-@api_version(1)
-@predict_router.post("/predict")
-async def predict(
-    document: Annotated[UploadFile, File(description="File as UploadFile")],
-    background_tasks: BackgroundTasks,
+async def predict_template(
+    document: UploadFile, background_tasks: BackgroundTasks, predict_fn: Callable, has_prefix: str
 ) -> JSONResponse:
     document_bytes = await document.read()
     app.state.antivirus.scan(document_bytes)
     app.state.validator.validate(io.BytesIO(document_bytes))
-    document_hash = calculate_hash(document_bytes)
+    document_hash = f"{has_prefix}_{calculate_hash(document_bytes)}"
     prediction = app.state.valkey_client.read(document_hash)
 
     if prediction is None:
         model_input = to_model_input(document_bytes)
-        prediction = app.state.model.classify(*model_input)
+        prediction = predict_fn(*model_input)
         background_tasks.add_task(
             func=write_to_valkey,
             valkey_client=app.state.valkey_client,
@@ -111,6 +108,15 @@ async def predict(
         content={"prediction": prediction},
         headers={"X-Readed-From-Cache": from_cache},
     )
+
+
+@api_version(1)
+@predict_router.post("/predict")
+async def predict(
+    document: Annotated[UploadFile, File(description="File as UploadFile")],
+    background_tasks: BackgroundTasks,
+) -> JSONResponse:
+    return await predict_template(document, background_tasks, app.state.model.classify, "v1")
 
 
 @api_version(2)
@@ -119,29 +125,7 @@ async def predict(
     document: Annotated[UploadFile, File(description="File as UploadFile")],
     background_tasks: BackgroundTasks,
 ) -> JSONResponse:
-    document_bytes = await document.read()
-    app.state.antivirus.scan(document_bytes)
-    app.state.validator.validate(io.BytesIO(document_bytes))
-    document_hash = calculate_hash(document_bytes)
-    prediction = app.state.valkey_client.read(document_hash)
-
-    if prediction is None:
-        model_input = to_model_input(document_bytes)
-        prediction = app.state.model.classify_proba(*model_input)
-        background_tasks.add_task(
-            func=write_to_valkey,
-            valkey_client=app.state.valkey_client,
-            key=document_hash,
-            value=prediction,
-        )
-        from_cache = "false"
-    else:
-        from_cache = "true"
-
-    return JSONResponse(
-        content={"prediction": prediction},
-        headers={"X-Readed-From-Cache": from_cache},
-    )
+    return await predict_template(document, background_tasks, app.state.model.classify_proba, "v2")
 
 
 app.include_router(predict_router)
