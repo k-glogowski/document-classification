@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from kedro.framework.hooks import hook_impl
 from mlflow.entities import RunStatus
 
-from ml_pipelines.utils import logger
+from ml_pipelines.logger import logger
 
 
 class SeedHook:

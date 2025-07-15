@@ -132,16 +132,9 @@ class DocumentClassifier(nn.Module):
         self.encoder.flatten_parameters()
 
     @torch.jit.export
-    def predict_proba(self, x: torch.Tensor, lengths: torch.Tensor) -> list[dict[str, int | float]]:
+    def predict_proba(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
         output = self.forward(x, lengths).squeeze(0)
-        predicted_proba = softmax(output, dim=0).cpu()
-        labels_sorted_by_proba = torch.argsort(predicted_proba, descending=True)
-        classification_result = [
-            {"label": int(label), "confidence": float(predicted_proba[label])}
-            for label in labels_sorted_by_proba
-        ]
-
-        return classification_result
+        return softmax(output, dim=0).cpu()
 
 
 @dataclass

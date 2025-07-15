@@ -4,9 +4,10 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 import uvicorn
-from fastapi import BackgroundTasks, FastAPI, File, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, UploadFile, APIRouter
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
+from fastapi_versionizer.versionizer import Versionizer, api_version
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.templating import Jinja2Templates
@@ -55,6 +56,8 @@ app.add_middleware(RequestProcessingTimeMiddleware)
 
 templates = Jinja2Templates(directory="resources/templates")
 
+predict_router = APIRouter(prefix="", tags=["Prediction"])
+
 
 @app.exception_handler(APIError)
 async def api_error_exception_handler(request: Request, exc: APIError):
@@ -79,16 +82,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     return await request_validation_exception_handler(request, exc)
 
 
-@app.get("/")
-async def main(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="upload_document.html",
-        context={"APP_HOST": settings.APP_HOST},
-    )
-
-
-@app.post("/predict")
+@api_version(1)
+@predict_router.post("/predict")
 async def predict(
     document: Annotated[UploadFile, File(description="File as UploadFile")],
     background_tasks: BackgroundTasks,
@@ -115,6 +110,58 @@ async def predict(
     return JSONResponse(
         content={"prediction": prediction},
         headers={"X-Readed-From-Cache": from_cache},
+    )
+
+
+@api_version(2)
+@predict_router.post("/predict")
+async def predict(
+    document: Annotated[UploadFile, File(description="File as UploadFile")],
+    background_tasks: BackgroundTasks,
+) -> JSONResponse:
+    document_bytes = await document.read()
+    app.state.antivirus.scan(document_bytes)
+    app.state.validator.validate(io.BytesIO(document_bytes))
+    document_hash = calculate_hash(document_bytes)
+    prediction = app.state.valkey_client.read(document_hash)
+
+    if prediction is None:
+        model_input = to_model_input(document_bytes)
+        prediction = app.state.model.classify_proba(*model_input)
+        background_tasks.add_task(
+            func=write_to_valkey,
+            valkey_client=app.state.valkey_client,
+            key=document_hash,
+            value=prediction,
+        )
+        from_cache = "false"
+    else:
+        from_cache = "true"
+
+    return JSONResponse(
+        content={"prediction": prediction},
+        headers={"X-Readed-From-Cache": from_cache},
+    )
+
+
+app.include_router(predict_router)
+
+versions = Versionizer(
+    app=app,
+    prefix_format="/v{major}",
+    semantic_version_format="{major}",
+    latest_prefix="/latest",
+    include_versions_route=True,
+    sort_routes=True,
+).versionize()
+
+
+@app.get("/")
+async def main(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="upload_document.html",
+        context={"APP_HOST": settings.APP_HOST},
     )
 
 
