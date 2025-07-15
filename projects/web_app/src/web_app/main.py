@@ -112,7 +112,7 @@ async def predict_template(
 
 @api_version(1)
 @predict_router.post("/predict")
-async def predict(
+async def predict_v1(
     document: Annotated[UploadFile, File(description="File as UploadFile")],
     background_tasks: BackgroundTasks,
 ) -> JSONResponse:
@@ -121,7 +121,7 @@ async def predict(
 
 @api_version(2)
 @predict_router.post("/predict")
-async def predict(
+async def predict_v2(
     document: Annotated[UploadFile, File(description="File as UploadFile")],
     background_tasks: BackgroundTasks,
 ) -> JSONResponse:
