@@ -13,11 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN uv sync --locked --no-install-project --no-editable --group web-app --extra cpu
 
 COPY ./projects/web_app/src/web_app ./web_app/
-COPY ./projects/ml_pipelines/src/ml_pipelines/collators.py   ./ml_pipelines/
-COPY ./projects/ml_pipelines/src/ml_pipelines/converters.py   ./ml_pipelines/
-COPY ./projects/ml_pipelines/src/ml_pipelines/image_transformers.py   ./ml_pipelines/
-COPY ./projects/ml_pipelines/src/ml_pipelines/input_file_validator.py   ./ml_pipelines/
-COPY ./projects/ml_pipelines/src/ml_pipelines/torch_utils.py   ./ml_pipelines/
+COPY ./projects/common/src/common ./common/
 
 FROM python:3.12-slim-bookworm AS service
 
@@ -28,7 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder app/web_app web_app
-COPY --from=builder app/ml_pipelines ml_pipelines
+COPY --from=builder app/common common
 COPY --from=builder app/.venv .venv
 
 ENV PATH="/app/.venv/bin:$PATH"

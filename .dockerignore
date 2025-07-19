@@ -1,0 +1,16 @@
+# 1. ingonre everything
+*
+
+# 2. allow for
+!projects/web_app/
+!projects/common/src/common
+!pyproject.toml
+!uv.lock
+
+#3. ignore in allowed files/folders
+**/Makefile
+**/README.md
+**/tests/
+**/deploy/docker/
+**/deploy/k8s/
+**/.gitkeep
