@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg
+*.egg-info
+.env
+
+# General
+.git
+.gitignore
+Dockerfile
+.dockerignore
+*.swp
+*.swo
+*.DS_Store
+*.log
+.vscode/
+.idea/
+*.bak
+*.tmp
+
+# OS or editor specific
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Test or build artifacts
+coverage/
+dist/
+build/
+tmp/
+*.out
+*.o
+
+# Environment / secrets
+*.pem
+*.key
+*.crt
+secrets/
+
+#
