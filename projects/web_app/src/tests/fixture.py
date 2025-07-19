@@ -28,12 +28,15 @@ class ClassifierStub(nn.Module):
 
     @torch.jit.export
     def predict_proba(self, x, l):  # noqa: E741
-        return [
-            {"confidence": 0.385702520608902, "label": 2},
-            {"confidence": 0.28573545813560486, "label": 1},
-            {"confidence": 0.17330732941627502, "label": 0},
-            {"confidence": 0.15525461733341217, "label": 3},
-        ]
+        return torch.tensor(
+            [0.17330732941627502, 0.28573545813560486, 0.385702520608902, 0.15525461733341217]
+        )
+        # return [
+        #     {"confidence": 0.385702520608902, "label": 2},
+        #     {"confidence": 0.28573545813560486, "label": 1},
+        #     {"confidence": 0.17330732941627502, "label": 0},
+        #     {"confidence": 0.15525461733341217, "label": 3},
+        # ]
 
 
 @pytest.fixture(scope="session")
@@ -60,7 +63,12 @@ def fake_script_model():
 
 
 @pytest.fixture(scope="session")
-def model_prediction():
+def model_prediction_v1():
+    return {"label": 2}
+
+
+@pytest.fixture(scope="session")
+def model_prediction_v2():
     return [
         {"confidence": 0.385702520608902, "label": 2},
         {"confidence": 0.28573545813560486, "label": 1},

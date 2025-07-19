@@ -28,8 +28,13 @@ def initialized_app(
 
 
 @pytest.fixture(scope="session")
-def document_hash():
-    return "9e2e157be3cd927f16faac37bf9167b85cbdd81ea83264837e4802e04713239f"
+def document_hash_v1():
+    return "v1_9e2e157be3cd927f16faac37bf9167b85cbdd81ea83264837e4802e04713239f"
+
+
+@pytest.fixture(scope="session")
+def document_hash_v2():
+    return "v2_9e2e157be3cd927f16faac37bf9167b85cbdd81ea83264837e4802e04713239f"
 
 
 @pytest.fixture(scope="session")
@@ -46,5 +51,10 @@ def request_headers():
 
 
 @pytest.fixture(scope="session")
-def request_endpoint():
-    return "/predict"
+def request_endpoint_v1():
+    return "/v1/predict"
+
+
+@pytest.fixture(scope="session")
+def request_endpoint_v2():
+    return "/v2/predict"
