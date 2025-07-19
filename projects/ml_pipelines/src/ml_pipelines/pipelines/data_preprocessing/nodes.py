@@ -12,7 +12,7 @@ from fsspec import AbstractFileSystem
 from pymupdf import Page, pymupdf
 from sklearn.model_selection import train_test_split
 
-from ml_pipelines.input_file_validator import InputFileValidator
+from common.input_file_validator import InputFileValidator
 from ml_pipelines.file_system_utils import get_filesystem
 from ml_pipelines.logger import logger
 

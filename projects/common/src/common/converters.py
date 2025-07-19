@@ -4,9 +4,9 @@ import pymupdf
 import torch
 from PIL import Image
 
-from ml_pipelines.collators import predict_collate_fn
-from ml_pipelines.image_transformers import transform
-from ml_pipelines.torch_utils import get_device
+from common.collators import predict_collate_fn
+from common.image_transformers import transform
+from common.torch_utils import get_device
 
 
 def pdf_to_model_input(

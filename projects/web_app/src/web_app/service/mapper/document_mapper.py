@@ -2,7 +2,7 @@ import tempfile
 
 import torch
 
-from ml_pipelines.converters import pdf_to_model_input
+from common.converters import pdf_to_model_input
 
 
 def to_model_input(document: bytes) -> tuple[torch.Tensor, torch.Tensor]:

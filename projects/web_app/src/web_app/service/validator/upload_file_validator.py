@@ -3,7 +3,7 @@ from io import BufferedIOBase
 
 from fastapi.exceptions import RequestValidationError
 
-from ml_pipelines.input_file_validator import InputFileValidator
+from common.input_file_validator import InputFileValidator
 
 
 class UploadFileValidator:

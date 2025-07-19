@@ -104,7 +104,7 @@ source_dir = "projects/ml_pipelines/src"
 project_id = "9856b813ae1b497c97a2f2511df97b4e"
 
 [tool.setuptools]
-packages = ["ml_pipelines", "web_app"]
+packages = ["ml_pipelines", "web_app", "common"]
 
 [tool.ruff]
 line-length = 100
@@ -118,4 +118,5 @@ exclude = ["*.ipynb"]
 pythonpath = [
     "projects/web_app/src/web_app",
     "projects/ml_pipelines/src",
+    "projects/common/src/",
 ]

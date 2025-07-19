@@ -7,7 +7,7 @@ from functools import update_wrapper, partial
 
 from kedro.pipeline import node, Pipeline, pipeline  # noqa
 
-from ml_pipelines.collators import collate_fn
+from common.collators import collate_fn
 from ml_pipelines.pipelines.nn_model_training.nodes import (
     build_model,
     build_image_transformer,

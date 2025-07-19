@@ -11,8 +11,8 @@ import torch
 from fsspec import AbstractFileSystem
 from torch.nn.functional import softmax
 
-from ml_pipelines.converters import pdf_to_model_input
-from ml_pipelines.input_file_validator import InputFileValidator
+from common.converters import pdf_to_model_input
+from common.input_file_validator import InputFileValidator
 from ml_pipelines.models import (
     ModelState,
     DocumentClassifier,
@@ -20,7 +20,7 @@ from ml_pipelines.models import (
     RecursiveImageEncoder,
     MLP,
 )
-from ml_pipelines.torch_utils import get_device
+from common.torch_utils import get_device
 from ml_pipelines.file_system_utils import get_filesystem
 from ml_pipelines.logger import logger
 

@@ -18,7 +18,7 @@ from tqdm import tqdm
 from datasets import ImageSequencesDataset
 from ml_pipelines.classification_report import ClassificationReport
 from ml_pipelines.early_stopper import EarlyStopper, StopMetric
-from ml_pipelines.image_transformers import transform
+from common.image_transformers import transform
 from ml_pipelines.models import (
     AvgImageEncoder,
     RecursiveImageEncoder,
@@ -26,7 +26,7 @@ from ml_pipelines.models import (
     MLP,
     ModelState,
 )
-from ml_pipelines.torch_utils import get_device, freez_model, get_model_device
+from common.torch_utils import get_device, freez_model, get_model_device
 from ml_pipelines.logger import logger
 
 
