@@ -8,6 +8,7 @@ services:
     environment:
       - DYNACONF_VALKEY_HOST=valkey
       - DYNACONF_CLAMAV_HOST=clamav
+      - DYNACONF_MODEL_PATH=${MODEL_PATH:-resources/model.pt}
     healthcheck:
       test: [ "CMD", "curl", "-f", "localhost:8080/health" ]
       interval: 10s

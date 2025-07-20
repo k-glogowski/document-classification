@@ -38,19 +38,6 @@ def document_hash_v2():
 
 
 @pytest.fixture(scope="session")
-def request_body(one_page_document_content):
-    return {"document": ("test.pdf", one_page_document_content, "application/pdf")}
-
-
-@pytest.fixture(scope="session")
-def request_headers():
-    return {
-        "Content-Length": "4318",
-        "Content-Type": "multipart/form-data; boundary=----WebKitFormBoundaryovh3ZI9xJeH2sx4q",
-    }
-
-
-@pytest.fixture(scope="session")
 def request_endpoint_v1():
     return "/v1/predict"
 

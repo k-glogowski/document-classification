@@ -31,12 +31,6 @@ class ClassifierStub(nn.Module):
         return torch.tensor(
             [0.17330732941627502, 0.28573545813560486, 0.385702520608902, 0.15525461733341217]
         )
-        # return [
-        #     {"confidence": 0.385702520608902, "label": 2},
-        #     {"confidence": 0.28573545813560486, "label": 1},
-        #     {"confidence": 0.17330732941627502, "label": 0},
-        #     {"confidence": 0.15525461733341217, "label": 3},
-        # ]
 
 
 @pytest.fixture(scope="session")
@@ -75,6 +69,24 @@ def model_prediction_v2():
         {"confidence": 0.17330732941627502, "label": 0},
         {"confidence": 0.15525461733341217, "label": 3},
     ]
+
+
+@pytest.fixture(scope="session")
+def request_body(one_page_document_content):
+    return {"document": ("test.pdf", one_page_document_content, "application/pdf")}
+
+
+@pytest.fixture(scope="session")
+def invalid_request_body():
+    return {"document": ("test.pdf", bytes(10 * 1024 * 1024 + 10), "application/pdf")}
+
+
+@pytest.fixture(scope="session")
+def request_headers():
+    return {
+        "Content-Length": "4318",
+        "Content-Type": "multipart/form-data; boundary=----WebKitFormBoundaryovh3ZI9xJeH2sx4q",
+    }
 
 
 @pytest.fixture(scope="function")

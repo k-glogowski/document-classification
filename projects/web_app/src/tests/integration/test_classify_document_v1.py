@@ -6,13 +6,14 @@ from tests.fixture import (
     one_page_document_content,
     fake_script_model,
     model_prediction_v1,
+    request_body,
+    invalid_request_body,
+    request_headers,
 )
 from tests.integration.fixture import (
     document_hash_v1,
     initialized_app,
-    request_body,
     request_endpoint_v1,
-    request_headers,
 )
 from tests.utils_test import assert_positive_response
 from web_app.antivirus.clamav.scanner import AntivirusScanner
@@ -27,8 +28,6 @@ fake_valkey
 fake_antivirus_socket_for_non_malformed_files
 fake_script_model
 model_prediction_v1
-
-
 # to prevent IDE from removing unused imports END
 
 
@@ -109,15 +108,13 @@ def test_receive_500_when_error_raised_in_api(
 
 def test_received_422_when_at_least_one_body_param_is_invalid(
     initialized_app,
+    invalid_request_body,
     request_headers,
     request_endpoint_v1,
 ):
-    # given
-    request_body = {"document": ("test.pdf", bytes(10 * 1024 * 1024 + 10), "application/pdf")}
-
     # when
     response = initialized_app.post(
-        url=request_endpoint_v1, headers=request_headers, files=request_body
+        url=request_endpoint_v1, headers=request_headers, files=invalid_request_body
     )
 
     # then
