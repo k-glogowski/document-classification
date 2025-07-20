@@ -28,4 +28,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: system-tests-report
-          path: system-tests-report.html
+          path: |
+            system-tests-report.html
+            assets/styles.css
