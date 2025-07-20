@@ -30,4 +30,4 @@ jobs:
           name: system-tests-report
           path: |
             system-tests-report.html
-            assets/styles.css
+            assets/style.css
