@@ -8,5 +8,8 @@ jobs:
   static_analysis:
     uses: ./.github/workflows/static_analysis_job.yaml
 
-  test:
+  unit_tests:
     uses: ./.github/workflows/unit_tests_job.yaml
+
+  system_tests:
+    uses: ./.github/workflows/system_tests_job.yaml
