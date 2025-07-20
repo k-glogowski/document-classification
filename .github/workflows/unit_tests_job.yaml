@@ -28,7 +28,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pytest-report
-          path: report.html
+          path: unit-tests-report.html
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
