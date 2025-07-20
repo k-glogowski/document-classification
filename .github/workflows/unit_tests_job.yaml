@@ -22,7 +22,7 @@ jobs:
         run: uv sync --locked --no-install-project --no-editable --group web-app --group research --extra cpu
 
       - name: Run tests
-        run: uv run pytest -s --log-cli-level=INFO --ignore projects/web_app/src/tests/system --html=report.html --cov=. --cov-report=xml
+        run: uv run pytest -s --log-cli-level=INFO --ignore projects/web_app/src/tests/system --html=unit-tests-report.html --cov=. --cov-report=xml
 
       - name: Upload test report
         uses: actions/upload-artifact@v4
