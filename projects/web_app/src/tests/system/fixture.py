@@ -41,7 +41,8 @@ def startup_docker():
         logging.info("==> Starting Docker Compose")
         subprocess.run(
             [
-                "docker-compose",
+                "docker",
+                "compose",
                 "-f",
                 "../deploy/docker/docker-compose.yaml",
                 "--env-file",
@@ -81,7 +82,7 @@ def stop_docker():
     try:
         logging.info("==> Stopping Docker Compose")
         subprocess.run(
-            ["docker-compose", "-f", "../deploy/docker/docker-compose.yaml", "down"], check=True
+            ["docker", "compose", "-f", "../deploy/docker/docker-compose.yaml", "down"], check=True
         )
     except Exception as e:
         logging.error(f"Failed to stop Docker Compose: {e}")
