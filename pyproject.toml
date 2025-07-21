@@ -18,6 +18,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "fakeredis~=2.29.0",
+    "getenv~=0.2.0",
+    "locust~=2.37.14",
     "pytest~=8.3.5",
     "pytest-cov~=6.2.1",
     "pytest-html~=4.1.1",
@@ -120,3 +122,14 @@ pythonpath = [
     "projects/ml_pipelines/src",
     "projects/common/src/",
 ]
+
+
+[tool.locust]
+locustfile = "projects/web_app/src/tests/load/test_document_classification.py"
+host = "http://localhost:8080"
+users = 3
+spawn-rate = 1
+run-time = "1m"
+headless = false
+loglevel = "INFO"
+html = "load-tests-report.html"
