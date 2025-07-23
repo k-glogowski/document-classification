@@ -21,12 +21,14 @@ kubernetes:
 	kubectl apply -f src/deploy/k8s/deployment.yaml
 	kubectl apply -f src/deploy/k8s/service.yaml
 	kubectl apply -f src/deploy/k8s/virtual-service.yaml
+	kubectl apply -f src/deploy/k8s/horizontal-pod-autoscaler.yaml
 	kubectl apply -f src/deploy/k8s/gateway.yaml
 
 kubernetes_clean_up:
 	docker rmi web_app:v1
 	docker rmi valkey-custom:v1
 	kubectl delete -f src/deploy/k8s/gateway.yaml
+	kubectl delete -f src/deploy/k8s/horizontal-pod-autoscaler.yaml
 	kubectl delete -f src/deploy/k8s/virtual-service.yaml
 	kubectl delete -f src/deploy/k8s/service.yaml
 	kubectl delete -f src/deploy/k8s/deployment.yaml
