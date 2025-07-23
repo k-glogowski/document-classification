@@ -15,6 +15,7 @@ kubernetes:
 	docker build -t web_app:v1 -f projects/web_app/src/deploy/docker/Dockerfile .
 	cd ../.. && \
 	docker build -t valkey-custom:v1 -f projects/web_app/src/deploy/docker/Dockerfile-valkey .
+	kubectl apply -f src/deploy/k8s/namespace.yaml
 	kubectl apply -f src/deploy/k8s/clamav.yaml
 	kubectl apply -f src/deploy/k8s/valkey.yaml
 	kubectl apply -f src/deploy/k8s/deployment.yaml
@@ -31,3 +32,4 @@ kubernetes_clean_up:
 	kubectl delete -f src/deploy/k8s/deployment.yaml
 	kubectl delete -f src/deploy/k8s/valkey.yaml
 	kubectl delete -f src/deploy/k8s/clamav.yaml
+	kubectl delete -f src/deploy/k8s/namespace.yaml

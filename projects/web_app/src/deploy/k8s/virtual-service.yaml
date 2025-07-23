@@ -2,12 +2,12 @@ apiVersion: networking.istio.io/v1alpha3
 kind: VirtualService
 metadata:
   name: web-app
-  namespace: default
+  namespace: document-classification
 spec:
   hosts:
   - "*"
   gateways:
-  - istio-system/localhost-gateway
+  - localhost-gateway
   http:
   - match:
     - uri:
@@ -18,6 +18,6 @@ spec:
       uri: /
     route:
     - destination:
-        host: document-classification-api.default.svc.cluster.local
+        host: document-classification-api.document-classification.svc.cluster.local
         port:
           number: 80

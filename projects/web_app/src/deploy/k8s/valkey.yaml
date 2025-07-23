@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: valkey-service
+  namespace: document-classification
 spec:
   selector:
     app: valkey
@@ -13,6 +14,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: valkey
+  namespace: document-classification
   labels:
     app: valkey
 spec:
@@ -22,6 +24,7 @@ spec:
       app: valkey
   template:
     metadata:
+      namespace: document-classification
       labels:
         app: valkey
     spec:

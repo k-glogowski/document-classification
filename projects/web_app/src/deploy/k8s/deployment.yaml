@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: document-classification-api
+  namespace: document-classification
   labels:
     app: web_app
 spec:
@@ -11,6 +12,7 @@ spec:
       app: web_app
   template:
     metadata:
+      namespace: document-classification
       labels:
         app: web_app
     spec:
