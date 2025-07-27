@@ -10,5 +10,5 @@ module "gke" {
   cluster_name = var.cluster_name
   machine_type = var.machine_type
   node_count   = var.node_count
-  region       = var.region
+  region       = var.zone
 }
