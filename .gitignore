@@ -182,3 +182,8 @@ mlartifacts/
 
 # Ignore dynaconf secret files
 projects/web_app/src/web_app/config/.secrets.toml
+
+# Terraformed files
+.terraform/
+.terraform.lock.hcl
+*/tfplan
