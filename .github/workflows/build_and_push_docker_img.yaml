@@ -28,8 +28,8 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
-          context: ./projects/web_app/src/deploy/docker
-          file: Dockerfile
+          context: .
+          file: ./projects/web_app/src/deploy/docker/Dockerfile
           push: true
           tags: |
             europe-central2-docker.pkg.dev/ai-ml-467110/dev-document-classification-docker-repo/web_app:latest
