@@ -4,5 +4,17 @@ on:
   workflow_dispatch:
 
 jobs:
+  check-secret:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for GCP_SERVICE_ACCOUNT_KEY
+        run: |
+          if [ -z "${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}" ]; then
+            echo "❌ GCP_SERVICE_ACCOUNT_KEY is not set"
+            exit 1
+          else
+            echo "✅ GCP_SERVICE_ACCOUNT_KEY is set"
+          fi
+
   build_and_push_docker_img:
     uses: ./.github/workflows/build_and_push_docker_img.yaml
