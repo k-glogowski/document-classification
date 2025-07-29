@@ -28,5 +28,5 @@ jobs:
 
       - name: Deploy to GKE
         run: |
-          gcloud container clusters get-credentials dev-document-classification--cluster --region europe-central2
+          gcloud container clusters get-credentials dev-document-classification--cluster --region europe-central2-c
           kubectl apply -f ${{ inputs.YAML_FILE }}
