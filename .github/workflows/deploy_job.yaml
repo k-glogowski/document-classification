@@ -8,3 +8,11 @@ jobs:
     uses: ./.github/workflows/build_and_push_docker_img.yaml
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+  deploy_on_kubernetes:
+    needs: build_and_push_docker_img
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      YAML_FILE: projects/web_app/src/deploy/k8s/deployment.yaml
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}

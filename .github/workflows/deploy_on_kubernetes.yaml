@@ -1,0 +1,32 @@
+name: Deploy on Kubernetes
+
+on:
+  workflow_call:
+    inputs:
+      YAML_FILE:
+        description: 'Path to the YAML file for deployment'
+        required: true
+        type: string
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY:
+        required: true
+
+jobs:
+  deploy_on_kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to GKE
+        run: |
+          gcloud container clusters get-credentials autopilot-cluster-1 --region us-central1
+          kubectl apply -f ${{ inputs.YAML_FILE }}
