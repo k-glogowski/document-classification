@@ -1,0 +1,36 @@
+name: Setup CGP Services
+on:
+  workflow_call:
+    inputs:
+      ENV:
+        description: 'Environment for which to set up GCP services'
+        required: true
+        type: string
+        default: 'dev'
+
+jobs:
+  create_gcp_services:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Terraform Init
+        run: terraform init
+        working-directory: terraform
+
+      - name: Terraform Plan
+        run: terraform plan -var-file="envs/${{ inputs.ENV }}/terraform.tfvars" --var-file="terraform.tfvars" -out=tfplan
+        working-directory: terraform
+
+      - name: Terraform Apply
+        run: terraform apply tfplan
+        working-directory: terraform

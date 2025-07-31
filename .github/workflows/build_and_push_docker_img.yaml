@@ -2,6 +2,23 @@ name: Build and Push Docker Image
 
 on:
   workflow_call:
+    inputs:
+        ENV:
+            description: 'Environment for which to build and push the Docker image'
+            required: true
+            type: string
+        DOCKERFILE:
+            description: 'Path to the Dockerfile'
+            required: true
+            type: string
+        IMAGE_NAME:
+            description: 'Name of the Docker image to build and push'
+            required: true
+            type: string
+        IMAGE_TAG:
+            description: 'Tag for the Docker image'
+            required: true
+            type: string
     secrets:
       GCP_SERVICE_ACCOUNT_KEY:
         required: true
@@ -32,8 +49,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./projects/web_app/src/deploy/docker/Dockerfile
+          file: ${{ inputs.DOCKERFILE }}
           push: true
           tags: |
-            europe-central2-docker.pkg.dev/ai-ml-467110/dev-document-classification-docker-repo/web_app:latest
-            europe-central2-docker.pkg.dev/ai-ml-467110/dev-document-classification-docker-repo/web_app:1.0.0
+            europe-central2-docker.pkg.dev/ai-ml-467110/${{ inputs.ENV }}-document-classification-docker-repo/${{ inputs.IMAGE_NAME }}:latest
+            europe-central2-docker.pkg.dev/ai-ml-467110/${{ inputs.ENV }}-document-classification-docker-repo/${{ inputs.IMAGE_NAME }}:${{ inputs.IMAGE_TAG }}

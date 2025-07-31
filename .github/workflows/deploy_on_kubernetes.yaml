@@ -3,6 +3,10 @@ name: Deploy on Kubernetes
 on:
   workflow_call:
     inputs:
+      ENV:
+        description: 'Environment for deployment (e.g., dev, prod)'
+        required: true
+        type: string
       YAML_FILE:
         description: 'Path to the YAML file for deployment'
         required: true
@@ -30,5 +34,5 @@ jobs:
 
       - name: Deploy to GKE
         run: |
-          gcloud container clusters get-credentials dev-document-classification--cluster --region europe-central2-c
+          gcloud container clusters get-credentials ${{ inputs.ENV }}-document-classification--cluster --region europe-central2-c
           kubectl apply -f ${{ inputs.YAML_FILE }}

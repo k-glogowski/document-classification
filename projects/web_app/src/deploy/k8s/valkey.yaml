@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
       - name: valkey
-        image: valkey-custom:v1
+        image: europe-central2-docker.pkg.dev/ai-ml-467110/dev-document-classification-docker-repo/valkey-custom:latest
         ports:
         - containerPort: 6379
         startupProbe:
