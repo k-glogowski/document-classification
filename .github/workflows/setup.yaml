@@ -72,7 +72,7 @@ jobs:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   deploy_valkey_on_kubernetes:
-    needs: create_k8s_namespace
+    needs: [create_k8s_namespace, build_and_push_valkey_docker_img]
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}
@@ -81,7 +81,7 @@ jobs:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   deploy_web_app_on_kubernetes:
-    needs: [deploy_clamav_on_kubernetes, deploy_valkey_on_kubernetes]
+    needs: [deploy_clamav_on_kubernetes, deploy_valkey_on_kubernetes, build_and_push_web_app_docker_img]
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}

@@ -7,6 +7,10 @@ on:
         required: true
         type: string
         default: 'dev'
+    secrets:
+        GCP_SERVICE_ACCOUNT_KEY:
+            description: 'GCP Service Account Key for authentication'
+            required: true
 
 jobs:
   create_gcp_services:
