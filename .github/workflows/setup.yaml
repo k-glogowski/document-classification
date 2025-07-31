@@ -16,7 +16,7 @@ jobs:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   build_and_push_web_app_docker_img:
-    needs: setup_gcp_services
+    needs: create_gcp_services
     uses: ./.github/workflows/build_and_push_docker_img.yaml
     with:
       ENV: ${{ github.event.inputs.ENV }}
@@ -27,7 +27,7 @@ jobs:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   build_and_push_valkey_docker_img:
-    needs: setup_gcp_services
+    needs: create_gcp_services
     uses: ./.github/workflows/build_and_push_docker_img.yaml
     with:
       ENV: ${{ github.event.inputs.ENV }}
@@ -38,7 +38,7 @@ jobs:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   configure_GKE_cluster:
-    needs: setup_gcp_services
+    needs: create_gcp_services
     runs-on: ubuntu-latest
     steps:
       - name: Dummy step to configure GKE cluster
