@@ -37,11 +37,20 @@ jobs:
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
-  configure_GKE_cluster:
+  install_istio:
     needs: create_gcp_services
     uses: ./.github/workflows/install_istio.yaml
     with:
       ENV: ${{ inputs.ENV }}
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+  install_application_CDR:
+    needs: create_gcp_services
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+      YAML_FILE: https://raw.githubusercontent.com/kubernetes-sigs/application/v0.8.3/config/crd/bases/app.k8s.io_applications.yaml
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
@@ -118,7 +127,7 @@ jobs:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   create_GKE_application:
-    needs: [create_k8s_service_for_web_app, create_k8s_virtual_service_for_web_app, create_k8s_HPA_for_web_app]
+    needs: [install_application_CDR, create_k8s_service_for_web_app, create_k8s_virtual_service_for_web_app, create_k8s_HPA_for_web_app]
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}

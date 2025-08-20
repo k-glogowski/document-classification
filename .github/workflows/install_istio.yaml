@@ -12,7 +12,7 @@ on:
         required: true
 
 jobs:
-  deploy_on_kubernetes:
+  install_istio:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
