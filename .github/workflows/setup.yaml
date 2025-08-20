@@ -39,14 +39,11 @@ jobs:
 
   configure_GKE_cluster:
     needs: create_gcp_services
-    runs-on: ubuntu-latest
-    steps:
-      - name: Install Istioctl on GKE
-        run: |
-          curl -L https://istio.io/downloadIstio | sh - \
-          && cd istio-* \
-          && export PATH=$PWD/bin:$PATH \
-          && istioctl install --set profile=default -y
+    uses: ./.github/workflows/install_istio.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   create_k8s_namespace:
     needs: configure_GKE_cluster

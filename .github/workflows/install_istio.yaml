@@ -1,0 +1,40 @@
+name: Install Istio
+
+on:
+  workflow_call:
+    inputs:
+      ENV:
+        description: 'Environment for deployment (e.g., dev, prod)'
+        required: true
+        type: string
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY:
+        required: true
+
+jobs:
+  deploy_on_kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          install_components: gke-gcloud-auth-plugin
+
+      - name: Get GKE credentials
+        run: |
+          gcloud container clusters get-credentials ${{ inputs.ENV }}-document-classification--cluster --region europe-central2-c
+
+      - name: Install Istio on GKE
+        run: |
+          curl -L https://istio.io/downloadIstio | sh - 
+          cd istio-* 
+          export PATH=$PWD/bin:$PATH 
+          istioctl install --set profile=default -y
