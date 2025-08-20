@@ -41,8 +41,12 @@ jobs:
     needs: create_gcp_services
     runs-on: ubuntu-latest
     steps:
-      - name: Dummy step to configure GKE cluster
-        run: echo "Configuring GKE cluster for deployment"
+      - name: Install Istioctl on GKE
+        run: |
+          curl -L https://istio.io/downloadIstio | sh - \
+          && cd istio-* \
+          && export PATH=$PWD/bin:$PATH \
+          && istioctl install --set profile=default -y
 
   create_k8s_namespace:
     needs: configure_GKE_cluster
