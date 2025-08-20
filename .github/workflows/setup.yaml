@@ -37,6 +37,15 @@ jobs:
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
+  create_k8s_namespace:
+    needs: create_gcp_services
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+      YAML_FILE: projects/web_app/src/deploy/k8s/namespace.yaml
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
   install_istio:
     needs: create_gcp_services
     uses: ./.github/workflows/install_istio.yaml
@@ -45,26 +54,8 @@ jobs:
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
-  install_application_CDR:
-    needs: create_gcp_services
-    uses: ./.github/workflows/deploy_on_kubernetes.yaml
-    with:
-      ENV: ${{ inputs.ENV }}
-      YAML_FILE: https://raw.githubusercontent.com/kubernetes-sigs/application/v0.8.3/config/crd/bases/app.k8s.io_applications.yaml
-    secrets:
-      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
-
-  create_k8s_namespace:
-    needs: configure_GKE_cluster
-    uses: ./.github/workflows/deploy_on_kubernetes.yaml
-    with:
-      ENV: ${{ inputs.ENV }}
-      YAML_FILE: projects/web_app/src/deploy/k8s/namespace.yaml
-    secrets:
-      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
-
   create_k8s_gateway:
-    needs: create_k8s_namespace
+    needs: [install_istio, create_k8s_namespace]
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}
@@ -123,6 +114,15 @@ jobs:
     with:
       ENV: ${{ inputs.ENV }}
       YAML_FILE: projects/web_app/src/deploy/k8s/horizontal-pod-autoscaler.yaml
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+  install_application_CDR:
+    needs: create_gcp_services
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+      YAML_FILE: https://raw.githubusercontent.com/kubernetes-sigs/application/v0.8.3/config/crd/bases/app.k8s.io_applications.yaml
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
