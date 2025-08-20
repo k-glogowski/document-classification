@@ -117,4 +117,13 @@ jobs:
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
+  create_GKE_application:
+    needs: [create_k8s_service_for_web_app, create_k8s_virtual_service_for_web_app, create_k8s_HPA_for_web_app]
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+      YAML_FILE: ./projects/web_app/src/deploy/k8s/application.yaml
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
 
