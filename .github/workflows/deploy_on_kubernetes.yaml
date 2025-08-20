@@ -32,7 +32,10 @@ jobs:
         with:
           install_components: gke-gcloud-auth-plugin
 
-      - name: Deploy to GKE
+      - name: Get GKE credentials
         run: |
           gcloud container clusters get-credentials ${{ inputs.ENV }}-document-classification--cluster --region europe-central2-c
+
+      - name: Deploy to GKE
+        run: |
           kubectl apply -f ${{ inputs.YAML_FILE }}
