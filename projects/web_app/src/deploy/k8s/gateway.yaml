@@ -1,7 +1,7 @@
 apiVersion: networking.istio.io/v1alpha3
 kind: Gateway
 metadata:
-  name: localhost-gateway
+  name: web-app-gateway
   namespace: document-classification
 spec:
   selector:
@@ -13,3 +13,15 @@ spec:
       protocol: HTTP
     hosts:
     - "*"
+  - port:
+      number: 443
+      name: https
+      protocol: HTTPS
+    tls:
+      mode: SIMPLE
+      credentialName: documentclassifications-com-tls
+    hosts:
+    - "dev.documentclassifications.com"
+    - "www.dev.documentclassifications.com"
+    - "prod.documentclassifications.com"
+    - "www.prod.documentclassifications.com"

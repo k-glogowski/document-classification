@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: documentclassifications-com-tls
+  namespace: document-classification
+spec:
+  secretName: documentclassifications-com-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+  - dev.documentclassifications.com
+  - www.dev.documentclassifications.com
+  - prod.documentclassifications.com
+  - www.prod.documentclassifications.com
