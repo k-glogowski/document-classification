@@ -113,7 +113,7 @@ jobs:
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}
-      YAML_FILE: projects/web_app/src/deploy/k8s/service.yaml
+      YAML_FILE: projects/web_app/src/deploy/k8s/virtual-service.yaml
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
