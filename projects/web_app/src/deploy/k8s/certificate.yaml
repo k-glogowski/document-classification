@@ -10,6 +10,3 @@ spec:
     kind: ClusterIssuer
   dnsNames:
   - dev.documentclassifications.com
-  - www.dev.documentclassifications.com
-  - prod.documentclassifications.com
-  - www.prod.documentclassifications.com
