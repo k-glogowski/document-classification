@@ -1,5 +1,7 @@
+import io
 import logging
 
+import fsspec
 import torch
 from torch.jit import ScriptModule
 
@@ -14,7 +16,10 @@ class DocumentClassifier:
     @classmethod
     def from_path(cls, path: str) -> "DocumentClassifier":
         logging.info("Creating DocumentClusteringModel from model state path.")
-        model = torch.jit.load(path).to(get_device())
+        with fsspec.open(path) as f:
+            buffer = io.BytesIO(f.read())
+        model = torch.jit.load(buffer).to(get_device())
+        # model = torch.jit.load(path).to(get_device())
         return cls(model)
 
     def classify(self, document_as_images: torch.Tensor, lengths: torch.Tensor) -> dict[str, int]:
