@@ -64,8 +64,17 @@ jobs:
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
+  create_cluster_issuer:
+    needs: install_cert_manager
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+      YAML_FILE: projects/web_app/src/deploy/k8s/cluster-issuer.yaml
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
   create_certificate:
-    needs: [install_cert_manager, create_k8s_namespace]
+    needs: [create_cluster_issuer, create_k8s_namespace]
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}
