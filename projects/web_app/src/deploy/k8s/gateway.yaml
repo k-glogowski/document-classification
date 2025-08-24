@@ -22,6 +22,4 @@ spec:
       credentialName: documentclassifications-com-tls
     hosts:
     - "dev.documentclassifications.com"
-    - "www.dev.documentclassifications.com"
     - "prod.documentclassifications.com"
-    - "www.prod.documentclassifications.com"
