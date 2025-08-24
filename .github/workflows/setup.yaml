@@ -60,7 +60,7 @@ jobs:
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}
-      YAML_FILE: https://raw.githubusercontent.com/kubernetes-sigs/application/refs/heads/master/config/crd/bases/app.k8s.io_applications.yaml
+      YAML_FILE: https://github.com/cert-manager/cert-manager/releases/download/v1.14.4/cert-manager.yaml
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
