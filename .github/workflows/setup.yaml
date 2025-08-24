@@ -46,6 +46,15 @@ jobs:
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
+  create_config_map:
+    needs: create_k8s_namespace
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+      YAML_FILE: projects/web_app/src/deploy/k8s/config-map.yaml
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
   install_istio:
     needs: create_gcp_services
     uses: ./.github/workflows/install_istio.yaml
@@ -82,7 +91,7 @@ jobs:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
   deploy_web_app_on_kubernetes:
-    needs: [deploy_clamav_on_kubernetes, deploy_valkey_on_kubernetes, build_and_push_web_app_docker_img]
+    needs: [create_config_map, deploy_clamav_on_kubernetes, deploy_valkey_on_kubernetes, build_and_push_web_app_docker_img]
     uses: ./.github/workflows/deploy_on_kubernetes.yaml
     with:
       ENV: ${{ inputs.ENV }}

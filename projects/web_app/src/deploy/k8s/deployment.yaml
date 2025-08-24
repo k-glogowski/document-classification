@@ -21,13 +21,9 @@ spec:
           image: europe-central2-docker.pkg.dev/ai-ml-467110/dev-document-classification-docker-repo/web_app:latest
           ports:
             - containerPort: 8080
-          env:
-            - name: DYNACONF_VALKEY_HOST
-              value: valkey-service
-            - name: DYNACONF_CLAMAV_HOST
-              value: clamav-service
-            - name: DYNACONF_APP_HOST
-              value: "document-classification"
+          envFrom:
+            - configMapRef:
+                name: web-app-config
           startupProbe:
             httpGet:
               port: 8080
