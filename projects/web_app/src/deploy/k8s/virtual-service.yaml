@@ -21,3 +21,11 @@ spec:
         host: document-classification-api.document-classification.svc.cluster.local
         port:
           number: 80
+  - match:
+      - uri:
+          prefix: /.well-known/acme-challenge/
+    route:
+      - destination:
+          host: istio-ingressgateway.istio-system.svc.cluster.local
+          port:
+            number: 8080
