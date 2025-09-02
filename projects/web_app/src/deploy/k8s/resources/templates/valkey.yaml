@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
       - name: valkey
-        image: europe-central2-docker.pkg.dev/{{ .Values.gcp-project-id }}/{{ .Values.env }}-document-classification-docker-repo/valkey-custom:latest
+        image: europe-central2-docker.pkg.dev/{{ .Values.gcp_project_id }}/{{ .Values.env }}-document-classification-docker-repo/valkey-custom:latest
         ports:
         - containerPort: 6379
         startupProbe:
