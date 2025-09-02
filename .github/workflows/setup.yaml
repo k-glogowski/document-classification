@@ -42,7 +42,7 @@ jobs:
     uses: ./.github/workflows/deploy_using_helm.yaml
     with:
       ENV: ${{ github.event.inputs.ENV }}
-      CHART_PATH: ./projects/web_app/src/deploy/k8s/resources
+      HELM_CHART_PATH: ./projects/web_app/src/deploy/k8s/resources
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
