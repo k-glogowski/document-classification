@@ -1,0 +1,45 @@
+name: Deploy using Helm
+
+on:
+  workflow_call:
+    inputs:
+      ENV:
+        description: 'Environment for deployment (e.g., dev, prod)'
+        required: true
+        type: string
+      HELM_CHART_PATH:
+        description: 'Path to the Helm chart'
+        required: true
+        type: string
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY:
+        required: true
+jobs:
+  deploy_on_kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GCP
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          install_components: gke-gcloud-auth-plugin
+
+      - name: Get GKE credentials
+        run: |
+          gcloud container clusters get-credentials ${{ inputs.ENV }}-document-classification--cluster --region europe-central2-c
+
+      - name: Set  up Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: v3.14.8
+
+      - name: Deploy Helm Chart
+        run: |
+          helm upgrade --install ${{ inputs.ENV }} ${{ inputs.HELM_CHART_PATH }} -f ${{ inputs.HELM_CHART_PATH }}/values.yaml -f ${{ inputs.HELM_CHART_PATH }}/values-${{ inputs.ENV }}.yaml
