@@ -37,8 +37,25 @@ jobs:
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
+  install_cert_manager:
+    needs: [ create_gcp_services ]
+    uses: ./.github/workflows/deploy_on_kubernetes.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+      YAML_FILE: https://github.com/cert-manager/cert-manager/releases/download/v1.14.4/cert-manager.yaml
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+  install_istio:
+    needs: create_gcp_services
+    uses: ./.github/workflows/install_istio.yaml
+    with:
+      ENV: ${{ inputs.ENV }}
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
   deploy_on_gke:
-    needs: [build_and_push_web_app_docker_img, build_and_push_valkey_docker_img]
+    needs: [build_and_push_web_app_docker_img, build_and_push_valkey_docker_img, install_cert_manager, install_istio]
     uses: ./.github/workflows/deploy_using_helm.yaml
     with:
       ENV: ${{ github.event.inputs.ENV }}
