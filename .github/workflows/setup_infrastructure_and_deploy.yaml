@@ -1,11 +1,15 @@
 name: Setup Project
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       ENV:
         description: 'Environment to set up (e.g., dev, prod)'
         required: true
         default: 'dev'
+        type: string
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY:
+        required: true
 
 jobs:
   create_gcp_services:

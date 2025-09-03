@@ -1,0 +1,46 @@
+name: Update Deployment
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+
+jobs:
+  determine_environment:
+    runs-on: ubuntu-latest
+    outputs:
+      ENV: ${{ steps.set_env.outputs.ENV }}
+    steps:
+      - name: Set environment variable
+        id: set_env
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "ENV=prod" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == "refs/heads/dev" ]]; then
+            echo "ENV=dev" >> $GITHUB_OUTPUT
+          else
+            echo "Unsupported branch. Only 'main' and 'dev' are supported."
+            exit 1
+          fi
+
+  static_analysis:
+    needs: determine_environment
+    uses: ./.github/workflows/static_analysis_job.yaml
+
+  unit_tests:
+    needs: determine_environment
+    uses: ./.github/workflows/unit_tests_job.yaml
+
+  system_tests:
+    needs: determine_environment
+    uses: ./.github/workflows/system_tests_job.yaml
+
+  setup_infrastructure_and_deploy:
+    needs: [determine_environment, static_analysis, unit_tests, system_tests ]
+    uses: ./.github/workflows/setup_infrastructure_and_deploy.yaml
+    with:
+      ENV: ${{ needs.determine_environment.outputs.ENV }}
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+

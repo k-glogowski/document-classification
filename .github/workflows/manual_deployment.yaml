@@ -1,0 +1,27 @@
+name: Manual deployment
+on:
+  workflow_dispatch:
+    inputs:
+      ENV:
+        description: 'Environment to set up (e.g., dev, prod)'
+        required: true
+        default: 'dev'
+        type: string
+
+jobs:
+  static_analysis:
+    uses: ./.github/workflows/static_analysis_job.yaml
+
+  unit_tests:
+    uses: ./.github/workflows/unit_tests_job.yaml
+
+  system_tests:
+    uses: ./.github/workflows/system_tests_job.yaml
+
+  setup_infrastructure_and_deploy:
+    needs: [ static_analysis, unit_tests, system_tests ]
+    uses: ./.github/workflows/setup_infrastructure_and_deploy.yaml
+    with:
+      ENV: ${{ github.event.inputs.ENV }}
+    secrets:
+      GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
