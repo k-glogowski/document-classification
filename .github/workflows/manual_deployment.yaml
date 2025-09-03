@@ -1,4 +1,5 @@
 name: Manual deployment
+
 on:
   workflow_dispatch:
     inputs:

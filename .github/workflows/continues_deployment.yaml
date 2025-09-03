@@ -1,4 +1,4 @@
-name: Update Deployment
+name: Continues Deployment
 
 on:
   push:
