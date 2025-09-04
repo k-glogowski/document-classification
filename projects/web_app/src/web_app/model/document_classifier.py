@@ -19,7 +19,6 @@ class DocumentClassifier:
         with fsspec.open(path) as f:
             buffer = io.BytesIO(f.read())
         model = torch.jit.load(buffer).to(get_device())
-        # model = torch.jit.load(path).to(get_device())
         return cls(model)
 
     def classify(self, document_as_images: torch.Tensor, lengths: torch.Tensor) -> dict[str, int]:
