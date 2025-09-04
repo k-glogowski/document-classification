@@ -4,8 +4,12 @@ import tempfile
 import torch
 from torch.jit import ScriptModule
 
-from tests.fixture import fake_script_model, model_prediction_v1, model_prediction_v2
-from tests.unit.fixture import model_in_in_memory_filesystem
+from tests.fixture import (
+    fake_script_model,
+    model_prediction_v1,
+    model_prediction_v2,
+    model_in_in_memory_filesystem,
+)
 from web_app.model.document_classifier import DocumentClassifier
 
 # to prevent IDE from removing unused imports START

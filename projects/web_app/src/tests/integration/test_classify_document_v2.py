@@ -9,11 +9,13 @@ from tests.fixture import (
     request_body,
     invalid_request_body,
     request_headers,
+    model_in_in_memory_filesystem,
 )
 from tests.integration.fixture import (
     document_hash_v2,
     initialized_app,
     request_endpoint_v2,
+    in_memory_model_path,
 )
 from tests.utils_test import assert_positive_response
 from web_app.antivirus.clamav.scanner import AntivirusScanner
@@ -27,6 +29,8 @@ one_page_document_content
 fake_valkey
 fake_antivirus_socket_for_non_malformed_files
 fake_script_model
+model_in_in_memory_filesystem
+in_memory_model_path
 model_prediction_v2
 # to prevent IDE from removing unused imports END
 

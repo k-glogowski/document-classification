@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from starlette.testclient import TestClient
 
@@ -11,7 +13,8 @@ def initialized_app(
     mocker,
     fake_valkey,
     fake_antivirus_socket_for_non_malformed_files,
-    fake_script_model,
+    model_in_in_memory_filesystem,
+    in_memory_model_path,
 ):
     mocker.patch.object(ValkeyConnector, "_create_connection", return_value=fake_valkey)
     mocker.patch.object(
@@ -19,12 +22,15 @@ def initialized_app(
         "_create_socket",
         return_value=fake_antivirus_socket_for_non_malformed_files,
     )
-    mocker.patch(
-        "web_app.model.document_classifier.torch.jit.load",
-        return_value=fake_script_model,
-    )
     with TestClient(app=app, raise_server_exceptions=False) as client:
         yield client
+
+
+@pytest.fixture(scope="session", autouse=True)
+def in_memory_model_path():
+    os.environ["DYNACONF_MODEL_PATH"] = "memory://model.pt"
+    yield
+    # Cleanup if needed
 
 
 @pytest.fixture(scope="session")
