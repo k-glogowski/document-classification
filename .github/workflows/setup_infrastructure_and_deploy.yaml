@@ -15,7 +15,7 @@ jobs:
   create_gcp_services:
     uses: ./.github/workflows/create_gcp_services.yaml
     with:
-      ENV: ${{ github.event.inputs.ENV }}
+      ENV: ${{ inputs.ENV }}
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
@@ -23,7 +23,7 @@ jobs:
     needs: create_gcp_services
     uses: ./.github/workflows/build_and_push_docker_img.yaml
     with:
-      ENV: ${{ github.event.inputs.ENV }}
+      ENV: ${{ inputs.ENV }}
       DOCKERFILE: ./projects/web_app/src/deploy/docker/Dockerfile
       IMAGE_NAME: web_app
       IMAGE_TAG: ${{ github.sha }}
@@ -34,7 +34,7 @@ jobs:
     needs: create_gcp_services
     uses: ./.github/workflows/build_and_push_docker_img.yaml
     with:
-      ENV: ${{ github.event.inputs.ENV }}
+      ENV: ${{ inputs.ENV }}
       DOCKERFILE: ./projects/web_app/src/deploy/docker/Dockerfile-valkey
       IMAGE_NAME: valkey-custom
       IMAGE_TAG: ${{ github.sha }}
@@ -71,7 +71,7 @@ jobs:
     needs: [build_and_push_web_app_docker_img, build_and_push_valkey_docker_img, install_application_CRD, install_cert_manager, install_istio]
     uses: ./.github/workflows/deploy_using_helm.yaml
     with:
-      ENV: ${{ github.event.inputs.ENV }}
+      ENV: ${{ inputs.ENV }}
       HELM_CHART_PATH: ./projects/web_app/src/deploy/k8s/resources
     secrets:
       GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
