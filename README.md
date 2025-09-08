@@ -30,7 +30,15 @@ The project consists of the following subprojects:
 
 ## Installation
 1. Clone the repository
-2. Run the following command to install the dependencies:
+2a. (Linux/McOS)Run the following command to install the dependencies:
+   ```bash
+   uv sync --no-group windows --extra cu126
+   ```
+   alternatively if you want to install pytorch without CUDA support, run:
+   ```bash
+   uv sync --no-group windows --extra cpu
+   ```
+2b. (Windows)Run the following command to install the dependencies:
    ```bash
    uv sync --all-groups --extra cu126
    ```

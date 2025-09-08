@@ -31,17 +31,3 @@ To copy model state run the following command:
 - run the following command to remove created Docker images and Containers:
     ```bash
       make docker_clean_up
-    ```
-
-## Kubernetes (local cluster)
-- run the following command to deploy application on local Kubernetes cluster:
-    ```bash
-      make kubernetes
-    ```
-  
-- open *http://localhost/document-classification* in any browser, you should see simple GUI to upload and clusterize pdf file.
-
-- run the following command to clean up your local Kubernetes cluster:
-    ```bash
-      make kubernetes_clean_up
-    ```
