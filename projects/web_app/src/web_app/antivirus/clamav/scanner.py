@@ -2,9 +2,10 @@ import io
 import logging
 
 from web_app.antivirus.clamav.connector import ClamavConnector
+from web_app.utils.mixin import ReprMixin
 
 
-class AntivirusScanner:
+class AntivirusScanner(ReprMixin):
     def __init__(self, connector: ClamavConnector):
         self.connector = connector
 

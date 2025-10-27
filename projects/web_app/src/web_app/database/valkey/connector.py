@@ -3,9 +3,10 @@ import logging
 import valkey
 
 from web_app.utils.error import ValkeyConnectionNotAliveError, ValkeyConnectionError
+from web_app.utils.mixin import ReprMixin
 
 
-class ValkeyConnector:
+class ValkeyConnector(ReprMixin):
     def __init__(self, host: str = "127.0.0.1", port: int = 6379):
         self.host = host
         self.port = port

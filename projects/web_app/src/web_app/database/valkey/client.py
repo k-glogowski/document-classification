@@ -2,9 +2,10 @@ import json
 import logging
 
 from web_app.database.valkey.connector import ValkeyConnector
+from web_app.utils.mixin import ReprMixin
 
 
-class ValkeyClient:
+class ValkeyClient(ReprMixin):
     def __init__(self, connector: ValkeyConnector):
         self.connector = connector
 

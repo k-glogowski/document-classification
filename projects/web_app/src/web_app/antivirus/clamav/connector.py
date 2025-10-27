@@ -1,11 +1,13 @@
 import logging
 
 import clamd
+from torchgen.executorch.api.unboxing import connector
 
 from web_app.utils.error import ClamavConnectionNotAliveError, ClamavConnectionError
+from web_app.utils.mixin import ReprMixin
 
 
-class ClamavConnector:
+class ClamavConnector(ReprMixin):
     def __init__(self, host: str = "127.0.0.1", port: int = 3310):
         self.host = host
         self.port = port
