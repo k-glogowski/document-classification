@@ -6,6 +6,8 @@ import pytest
 import torch
 from torch import nn
 
+from web_app.model.classification import ClassificationResult, ClassificationProbaResult, ClassificationProba
+
 
 class ClamdNetworkSocketStub:
     def __init__(self, return_malformed: bool = False, *args, **kwargs):
@@ -71,17 +73,17 @@ def model_in_in_memory_filesystem(fake_script_model):
 
 @pytest.fixture(scope="session")
 def model_prediction_v1():
-    return {"label": 2}
+    return ClassificationResult(label=2)
 
 
 @pytest.fixture(scope="session")
 def model_prediction_v2():
-    return [
-        {"confidence": 0.385702520608902, "label": 2},
-        {"confidence": 0.28573545813560486, "label": 1},
-        {"confidence": 0.17330732941627502, "label": 0},
-        {"confidence": 0.15525461733341217, "label": 3},
-    ]
+    return ClassificationProbaResult(prediction=[
+        ClassificationProba(confidence=0.385702520608902, label=2),
+        ClassificationProba(confidence=0.28573545813560486, label=1),
+        ClassificationProba(confidence=0.17330732941627502, label=0),
+        ClassificationProba(confidence=0.15525461733341217, label=3),
+    ])
 
 
 @pytest.fixture(scope="session")

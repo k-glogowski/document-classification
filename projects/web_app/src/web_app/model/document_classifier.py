@@ -5,6 +5,7 @@ import fsspec
 import torch
 from torch.jit import ScriptModule
 
+from web_app.model.classification import ClassificationResult, ClassificationProbaResult, ClassificationProba
 from web_app.utils.device import get_device
 
 
@@ -21,17 +22,17 @@ class DocumentClassifier:
         model = torch.jit.load(buffer).to(get_device())
         return cls(model)
 
-    def classify(self, document_as_images: torch.Tensor, lengths: torch.Tensor) -> dict[str, int]:
+    def classify(self, document_as_images: torch.Tensor, lengths: torch.Tensor) -> ClassificationResult:
         with torch.no_grad():
             output: torch.Tensor = self.model(document_as_images, lengths)
-        return {"label": int(output.argmax().item())}
+        return ClassificationResult(label=int(output.argmax().item()))
 
-    def classify_proba(self, document_as_images: torch.Tensor, lengths: torch.Tensor):
+    def classify_proba(self, document_as_images: torch.Tensor, lengths: torch.Tensor) -> ClassificationProbaResult:
         with torch.no_grad():
             predicted_proba = self.model.predict_proba(document_as_images, lengths)
         labels_sorted_by_proba = torch.argsort(predicted_proba, descending=True)
-        classification_result = [
-            {"label": int(label), "confidence": float(predicted_proba[label])}
+        classification_result = ClassificationProbaResult(prediction=[
+            ClassificationProba(label=label.item(), confidence=float(predicted_proba[label]))
             for label in labels_sorted_by_proba
-        ]
+        ])
         return classification_result

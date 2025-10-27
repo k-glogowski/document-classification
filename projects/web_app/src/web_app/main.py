@@ -105,7 +105,7 @@ async def predict_template(
         from_cache = "true"
 
     return JSONResponse(
-        content={"prediction": prediction},
+        content=prediction.to_dict(),
         headers={"X-Readed-From-Cache": from_cache},
     )
 
