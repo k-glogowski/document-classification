@@ -24,11 +24,11 @@ This it the project that consist of the following ML pipelines:
   ```bash
     uv run kedro run --pipeline nn_model_training
   ```
-  *optionally you can change the value of parameters you can find [parameters_contrastive_learning.yml](conf/base/parameters_contrastive_learning.yml) e.g. value of **encoder.type** from **rnn** to **avg***
+  *optionally you can change the value of parameters you can find [parameters_nn_model_training.yml](conf/base/nn_model_training.yml) e.g. value of **model.encoder.type** from **rnn** to **avg***
 
 - **nn_model_inference** pipeline
   ```bash
-    uv run kedro run --pipeline inference --params "path/to/you/file.pdf"
+    uv run kedro run --pipeline nn_model_inference --params filepath="path/to/you/file.pdf"
   ```
 
 Alternatively you can run command from [Makefile](Makefile) to test pipelines with example configuration. Available commands:
@@ -37,7 +37,7 @@ Alternatively you can run command from [Makefile](Makefile) to test pipelines wi
     ```bash
       make data_preprocessing
     ```
-- execute self_supervised_contrastive_learning for rnn encoder:
+- execute nn_model_training pipeline:
     ```bash
       make nn_model_training
     ```
@@ -50,5 +50,5 @@ Alternatively you can run command from [Makefile](Makefile) to test pipelines wi
 
 Run the following command:
 ```bash
-   poetry run kedro viz run 
+   uv run kedro viz run 
 ```

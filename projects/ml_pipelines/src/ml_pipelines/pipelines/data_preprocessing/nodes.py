@@ -2,7 +2,7 @@
 This is a boilerplate pipeline 'data_preprocessing'
 generated using Kedro 0.19.13
 """
-
+import sys
 from io import BytesIO
 from pathlib import Path
 
