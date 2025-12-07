@@ -29,3 +29,9 @@ trained_model_state:
 trained_model:
     type: datasets.PyTorchJitDataset
     filepath: projects/ml_pipelines/data/06_models/model.pt
+
+
+# hyperparameter  optimization
+best_hyperparameters:
+  type: yaml.YAMLDataset
+  filepath: projects/ml_pipelines/data/05_model_input/hyperparameters/best_hyperparameters.yml

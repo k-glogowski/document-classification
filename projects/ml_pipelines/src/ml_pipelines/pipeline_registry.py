@@ -5,6 +5,7 @@ from kedro.pipeline import Pipeline
 from ml_pipelines.pipelines.data_preprocessing.pipeline import (
     create_data_preprocessing_pipeline,
 )
+from ml_pipelines.pipelines.hyperparams_optimization import create_hyperparams_optimization_pipeline
 from ml_pipelines.pipelines.nn_model_inference import create_nn_model_inference_pipeline
 from ml_pipelines.pipelines.nn_model_training import create_nn_model_training_pipeline
 
@@ -21,4 +22,5 @@ def register_pipelines() -> dict[str, Pipeline]:
     pipelines["data_preprocessing"] = create_data_preprocessing_pipeline()
     pipelines["nn_model_training"] = create_nn_model_training_pipeline()
     pipelines["nn_model_inference"] = create_nn_model_inference_pipeline()
+    pipelines["hyperparams_optimization"] = create_hyperparams_optimization_pipeline()
     return pipelines

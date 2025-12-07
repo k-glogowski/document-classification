@@ -5,6 +5,10 @@ data_preprocessing:
 	cd ../.. && \
 	uv run kedro run --pipeline data_preprocessing
 
+hyperparams_optimization:
+	cd ../.. && \
+	uv run kedro run --pipeline hyperparams_optimization
+
 nn_model_training:
 	cd ../.. && \
 	uv run kedro run --pipeline nn_model_training

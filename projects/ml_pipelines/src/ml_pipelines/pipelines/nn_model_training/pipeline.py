@@ -8,12 +8,11 @@ from functools import update_wrapper, partial
 from kedro.pipeline import node, Pipeline, pipeline  # noqa
 
 from common.collators import collate_fn
+from ml_pipelines.pipelines.common_nodes.common_nodes import build_image_transformer, build_criterion
 from ml_pipelines.pipelines.nn_model_training.nodes import (
     build_model,
-    build_image_transformer,
     build_dataloader,
     train,
-    build_criterion,
     evaluate_on_test,
     save_model,
 )

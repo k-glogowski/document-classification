@@ -1,5 +1,4 @@
 from copy import deepcopy
-from enum import Enum
 
 from torch import nn
 
@@ -22,11 +21,3 @@ class EarlyStopper:
             if self.counter >= self.patience:
                 return True
         return False
-
-
-class StopMetric(Enum):
-    LOSS = 0
-    ACCURACY = 1
-    PRECISION = 2
-    RECALL = 3
-    F1 = 4

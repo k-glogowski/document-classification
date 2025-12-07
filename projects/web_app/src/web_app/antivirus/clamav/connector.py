@@ -1,7 +1,6 @@
 import logging
 
 import clamd
-from torchgen.executorch.api.unboxing import connector
 
 from web_app.utils.error import ClamavConnectionNotAliveError, ClamavConnectionError
 from web_app.utils.mixin import ReprMixin

@@ -1,3 +1,29 @@
 seed: 42
 fs_args: {}
 credentials: {}
+
+
+model:
+  encoder:
+    backbone: timm/vit_base_patch16_clip_224.openai
+
+train:
+  transformer:
+    image_size:
+      height: 224
+      width: 224
+    normalization:
+      mean: [ 0.5, 0.5, 0.5 ]
+      std: [ 0.5, 0.5, 0.5 ]
+    gaussian_blur_proba: 0.5
+    random_brightness_contrast_proba: 0.2
+    to_gray_proba: 0.3
+
+eval:
+  transformer:
+    image_size:
+      height: 224
+      width: 224
+    normalization:
+      mean: [ 0.5, 0.5, 0.5 ]
+      std: [ 0.5, 0.5, 0.5 ]
